@@ -3,6 +3,7 @@ import { urlFor } from '@/sanity/image';
 import { hasImage } from '@/sanity/hasImage';
 import { getDefaultOgImage } from '@/sanity/defaultOg';
 import ProjectCard from '@/components/ProjectCard';
+import LoadMoreGrid from '@/components/LoadMoreGrid';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { PortableText, type PortableTextComponents } from '@portabletext/react';
@@ -255,13 +256,19 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
           </header>
           
           {district.projects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12">
+            <LoadMoreGrid
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12"
+              lang={lang}
+              initial={12}
+              step={12}
+              links={district.projects.map((p: any) => ({ href: `/${lang}/projects/${p.slug}/`, label: isAr ? p.titleAr : p.titleEn }))}
+            >
               {district.projects.map((proj: any, index: number) => (
                 <div key={proj._id} className="animate-fade-in-up">
                   <ProjectCard data={proj} lang={lang} isPriority={index < 3} />
                 </div>
               ))}
-            </div>
+            </LoadMoreGrid>
           ) : (
             <div className="text-center py-40 bg-brand-gray-50 rounded-[4rem] border-2 border-dashed border-slate-200">
                 <Building2 size={64} className="mx-auto text-slate-300 mb-8 animate-pulse" />

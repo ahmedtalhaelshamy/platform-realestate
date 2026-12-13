@@ -174,6 +174,11 @@ export default async function AboutPage({ params }) {
             <div className="prose prose-2xl text-slate-600 italic leading-relaxed font-medium">
               <PortableText value={isAr ? data.storyContentAr : data.storyContentEn} />
             </div>
+            {/* رابط واحد عادي (follow) لـ Segment Real Estate — في صفحة من نحن فقط، من غير rel="nofollow" */}
+            <p className="text-slate-500 text-base md:text-lg font-bold">
+              {isAr ? 'تعرّف أيضاً على ' : 'Also see '}
+              <a href="https://www.segmentrealestate.com/ar" className="text-[#C02026] underline underline-offset-4 hover:text-slate-950 transition-colors">Segment Real Estate</a>
+            </p>
           </div>
           <div className="relative group">
             <div className="relative h-[600px] md:h-[850px] rounded-[5rem] overflow-hidden border-[20px] border-white shadow-premium transition-transform duration-1000 group-hover:scale-[1.02]">

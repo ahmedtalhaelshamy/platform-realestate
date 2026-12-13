@@ -4,6 +4,7 @@ import { hasImage } from '@/sanity/hasImage';
 import { getDefaultOgImage } from '@/sanity/defaultOg';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { findSlugIgnoringCase } from '@/sanity/findSlugCase';
+import { getRelatedPicks } from '@/sanity/relatedPicks';
 import { cache } from 'react';
 import ProjectClientUI from '@/components/templates/ProjectClientUI';
 import { CONTACT_INFO } from '@/components/constants/contact';
@@ -75,13 +76,8 @@ const getProject = cache(async (slug, lang) => {
     "districtData": district->{ nameAr, nameEn, "slug": slug.current, _id },
     "locationData": location->{ nameAr, nameEn, "slug": slug.current },
     "developer": developer->{ nameAr, nameEn, "slug": slug.current, logo, descriptionAr, descriptionEn, _id },
-    "developerProjects": *[_type == "project" && references(^.developer._ref) && _id != ^._id && !(_id in path("drafts.**"))][0...4]{
-        _id, titleAr, titleEn, mainImage, "slug": slug.current, "districtData": district->{ nameAr, nameEn }
-    },
+    "developerId": developer._ref, "districtId": district._ref, "locationId": location._ref,
     "author": author->{ name, image, jobTitle },
-    "relatedProjects": *[_type == "project" && references(^.district._ref) && _id != ^._id && !(_id in path("drafts.**"))][0...3]{
-        _id, titleAr, titleEn, price, mainImage, "slug": slug.current, projectType, "districtData": district->{ nameAr, nameEn }
-    },
     "relatedPosts": *[_type == "post" && language == $lang && references(^._id)] | order(_createdAt desc)[0...3] {
       title, "slug": slug.current, mainImage, overview, _createdAt
     }
@@ -142,8 +138,15 @@ export default async function ProjectDetailPage({ params }) {
     return notFound();
   }
 
+  // مشاريع المطور والمقترحة: اختيار متنوع وثابت لكل صفحة (بدل نفس أول مشاريع دايماً)
+  const { developerProjects, similarProjects } = await getRelatedPicks({
+    _id: data._id, slug, price: data.price,
+    developerId: data.developerId, districtId: data.districtId, locationId: data.locationId,
+  });
+
   const sanitizedData = {
     ...data,
+    developerProjects,
     titleAr: getSafeText(data.titleAr),
     titleEn: getSafeText(data.titleEn),
     computedH1: getSafeText(isAr ? (data.customH1Ar || data.titleAr) : (data.customH1En || data.titleEn)),
@@ -216,7 +219,7 @@ export default async function ProjectDetailPage({ params }) {
             lang={lang} 
             isAr={isAr} 
             breadcrumbItems={breadcrumbItems}
-            similarProjects={data.relatedProjects || []}
+            similarProjects={similarProjects}
             relatedPosts={data.relatedPosts || []}
         />
       </main>

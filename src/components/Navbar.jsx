@@ -5,17 +5,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe, MessageSquare, ChevronDown, MapPin, Newspaper, Home, LayoutGrid, Phone, Building2 } from 'lucide-react';
-import { client } from '../sanity/client'; 
 
 /**
  * 🚀 Premium Navbar 2026 - Platform Real Estate
  * تم التحسين لضمان توافق الـ Sidebar مع الـ RTL الصارم وتوحيد الروابط.
  */
-export default function Navbar({ lang }) {
+export default function Navbar({ lang, locations = [] }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isLocationsOpen, setIsLocationsOpen] = useState(false);
-  const [sanityLocations, setSanityLocations] = useState([]);
+  // المناطق بتيجي من الـ layout (السيرفر) مخزّنة، مفيش طلب Sanity من المتصفح
+  const sanityLocations = locations;
   
   const pathname = usePathname();
   const currentLang = lang || pathname?.split('/')[1] || 'ar';
@@ -32,22 +32,6 @@ export default function Navbar({ lang }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [scrolled]);
-
-  // 2. جلب المناطق بذكاء
-  useEffect(() => {
-    let isSubscribed = true;
-    const fetchLocations = async () => {
-      try {
-        const query = `*[_type == "location" && defined(slug.current)] | order(order asc) { nameAr, nameEn, "slug": slug.current }`;
-        const data = await client.fetch(query, {}, { next: { revalidate: 3600 } });
-        if (isSubscribed) setSanityLocations(data);
-      } catch (error) {
-        console.error("Navbar intelligence error:", error);
-      }
-    };
-    fetchLocations();
-    return () => { isSubscribed = false; };
-  }, []);
 
   // 3. إدارة حالة الموبايل
   useEffect(() => {
