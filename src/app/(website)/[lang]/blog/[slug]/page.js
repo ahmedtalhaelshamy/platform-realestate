@@ -9,8 +9,9 @@ import { Calendar, Clock, Globe, MessageCircle, PhoneCall, Building2, MapPin, Ar
 import Breadcrumbs from '@/components/Breadcrumbs'; 
 import { CONTACT_INFO } from '@/components/constants/contact';
 import ShareBtn from '@/components/ShareBtn'; 
+import { notFound, permanentRedirect } from "next/navigation";
 
-export const revalidate = false;
+export const revalidate = 3600;
 const BASE_URL = 'https://platformrealestate.co';
 
 const getSafeText = (val) => {
@@ -36,9 +37,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug, lang } = await params;
   const isAr = lang === "ar";
-  const post = await client.fetch(`*[_type == "post" && slug.current == $slug][0]{ title, overview, seoTitle, seoDescription, mainImage }`, { slug });
+  const post = await client.fetch(`*[_type == "post" && slug.current == $slug][0]{ title, overview, seoTitle, seoDescription, mainImage, language }`, { slug });
   
   if (!post) return { title: { absolute: isAr ? "المقال غير موجود" : "Post Not Found" } };
+
+  // كل مقال ليه لغة واحدة بس (المقال من غير لغة يتحسب عربي زي generateStaticParams)
+  const postLang = post.language === 'en' ? 'en' : 'ar';
   
   const cleanTitle = getSafeText(post.seoTitle || post.title);
   const ogImageUrl = hasImage(post.mainImage) ? urlFor(post.mainImage).url() : await getDefaultOgImage();
@@ -47,10 +51,10 @@ export async function generateMetadata({ params }) {
     title: { absolute: cleanTitle },
     description: getSafeText(post.seoDescription || post.overview).substring(0, 160),
     alternates: { 
-      canonical: `${BASE_URL}/${lang}/blog/${slug}/`,
+      canonical: `${BASE_URL}/${postLang}/blog/${slug}/`,
       languages: {
-        'ar': `${BASE_URL}/ar/blog/${slug}/`,
-        'en': `${BASE_URL}/en/blog/${slug}/`,
+        [postLang]: `${BASE_URL}/${postLang}/blog/${slug}/`,
+        'x-default': `${BASE_URL}/${postLang}/blog/${slug}/`,
       }
     },
     openGraph: { 
@@ -82,7 +86,12 @@ export default async function PostPage({ params }) {
     { slug }
   );
 
-  if (!post) return <div className="min-h-screen flex items-center justify-center font-black text-slate-400 italic uppercase">{isAr ? "عذراً، المقال غير متاح." : "Syncing..."}</div>;
+  // مقال مش موجود = 404 حقيقي بدل صفحة "Syncing..." بـ 200
+  if (!post) notFound();
+
+  // المقال بيفتح بلغته بس، والنسخة باللغة التانية بتتحول له (بدل صفحة مكررة)
+  const postLang = post.language === 'en' ? 'en' : 'ar';
+  if (lang !== postLang) permanentRedirect(`/${postLang}/blog/${slug}/`);
 
   const cleanTitle = getSafeText(post.title);
   const whatsappPhone = CONTACT_INFO.whatsapp.replace(/\D/g, '');

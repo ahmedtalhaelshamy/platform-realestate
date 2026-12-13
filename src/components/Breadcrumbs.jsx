@@ -34,19 +34,23 @@ export default function Breadcrumbs({ items, lang = 'ar' }) {
         "name": isAr ? 'الرئيسية' : 'Home',
         "item": `${baseUrl}/${lang}/` 
       },
-      ...safeItems.map((item, index) => {
-        // بناء الرابط مع ضمان وجود مائلة واحدة فقط في النهاية
-        const cleanHref = item?.href 
-          ? `${baseUrl}${item.href}`.replace(/\/+$/, '') + '/'
-          : undefined;
+      // جوجل بيطلب "item" لكل عنصر ما عدا الأخير، فالعنصر اللي ملوش لينك (غير الأخير) مبيدخلش في السكيما
+      ...safeItems
+        .filter((item, index) => item?.href || index === safeItems.length - 1)
+        .map((item, index) => {
+          // بناء الرابط مع ضمان وجود مائلة واحدة فقط في النهاية
+          const cleanHref = item?.href
+            ? `${baseUrl}${item.href}`.replace(/\/+$/, '') + '/'
+            : undefined;
 
-        return {
-          "@type": "ListItem",
-          "position": index + 2,
-          "name": item?.label || '',
-          "item": cleanHref
-        };
-      })
+          const entry = {
+            "@type": "ListItem",
+            "position": index + 2,
+            "name": item?.label || ''
+          };
+          if (cleanHref) entry.item = cleanHref;
+          return entry;
+        })
     ]
   };
 

@@ -15,7 +15,7 @@ export default async function sitemap() {
       "locations": *[_type == "location" && defined(slug.current) && seo.noIndex != true && !(_id in path("drafts.**"))][0...5000] { "slug": slug.current, _updatedAt },
       "districts": *[_type == "district" && defined(slug.current) && seo.noIndex != true && !(_id in path("drafts.**"))][0...5000] { "slug": slug.current, _updatedAt },
       "developers": *[_type == "developer" && defined(slug.current) && seo.noIndex != true && !(_id in path("drafts.**"))][0...5000] { "slug": slug.current, _updatedAt },
-      "posts": *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))][0...5000] { "slug": slug.current, _updatedAt }
+      "posts": *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))][0...5000] { "slug": slug.current, _updatedAt, language }
     }`;
     data = await client.fetch(query);
   } catch (error) {
@@ -66,12 +66,25 @@ export default async function sitemap() {
       }));
     });
 
+  // 3. المقالات: كل مقال بلغته بس (المقال من غير لغة يتحسب عربي)، من غير نسخة باللغة التانية
+  const postUrls = (posts || []).map(item => {
+    const postLang = item.language === 'en' ? 'en' : 'ar';
+    const url = `${baseUrl}/${postLang}/blog/${item.slug}/`;
+    return {
+      url,
+      lastModified: item._updatedAt ? new Date(item._updatedAt) : undefined,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+      alternates: { languages: { [postLang]: url, 'x-default': url } },
+    };
+  });
+
   return [
     ...staticUrls,
     ...createUrls(projects, 'projects', 0.9),
     ...createUrls(locations, 'locations', 0.8),
     ...createUrls(districts, 'districts', 0.8), 
-    ...createUrls(posts, 'blog', 0.7),
+    ...postUrls,
     ...createUrls(developers, 'developers', 0.6),
   ];
 }

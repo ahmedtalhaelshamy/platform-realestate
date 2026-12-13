@@ -263,13 +263,24 @@ export default async function HomePage({ params }) {
               <div className="relative flex items-center group py-40" role="region" aria-label="Developers Logo Marquee">
                   <div className="flex w-max animate-marquee gap-16 md:gap-32 items-center px-12 group-hover:[animation-play-state:paused]">
                     {marqueeItems.map((dev, idx) => (
-                      <Link prefetch={false} 
-                        key={`${dev._id}-${idx}`} 
-                        href={`/${lang}/developers/${dev.slug}/`} 
-                        className="hover:scale-110 transition-transform duration-700 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-brand-red rounded-3xl"
-                      >
-                        <DeveloperLogoItem dev={dev} isAr={isAr} />
-                      </Link>
+                      // النسخة الأولى بس لينكات، والنسختين المكررتين للحركة بس (نفس الشكل) عشان ميبقاش 3 لينكات لكل مطور
+                      idx < developers.length ? (
+                        <Link prefetch={false} 
+                          key={`${dev._id}-${idx}`} 
+                          href={`/${lang}/developers/${dev.slug}/`} 
+                          className="hover:scale-110 transition-transform duration-700 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-brand-red rounded-3xl"
+                        >
+                          <DeveloperLogoItem dev={dev} isAr={isAr} />
+                        </Link>
+                      ) : (
+                        <div
+                          key={`${dev._id}-${idx}`}
+                          aria-hidden="true"
+                          className="hover:scale-110 transition-transform duration-700 shrink-0 rounded-3xl"
+                        >
+                          <DeveloperLogoItem dev={dev} isAr={isAr} />
+                        </div>
+                      )
                     ))}
                   </div>
                   <div className="absolute inset-y-0 start-0 w-32 md:w-80 bg-gradient-to-r rtl:bg-gradient-to-l from-white via-white/80 to-transparent z-20 pointer-events-none" aria-hidden="true" />

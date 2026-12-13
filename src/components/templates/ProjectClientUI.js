@@ -196,6 +196,10 @@ const ContentSection = ({ title, image, content, children, altBg = false, id, it
 // --- 4. MAIN COMPONENT ---
 export default function ProjectClientUI({ data, lang, breadcrumbItems, similarProjects = [], relatedPosts = [] }) {
   const isArabic = lang === 'ar';
+  // المميزات والعيوب: الإنجليزي في صفحات en لو موجود، وإلا العربي زي ما كان
+  const pickList = (en, ar) => (!isArabic && Array.isArray(en) && en.length ? en : (Array.isArray(ar) && ar.length ? ar : null));
+  const pros = pickList(data?.prosEn, data?.prosAr);
+  const cons = pickList(data?.consEn, data?.consAr);
   
   const [inquiries, setInquiries] = useState(0);
   const [copied, setCopied] = useState(false); 
@@ -282,7 +286,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
     <main className={`font-sans text-slate-900 bg-white selection:bg-red-50 ${isArabic ? 'font-almarai' : 'font-jakarta'}`} dir={isArabic ? 'rtl' : 'ltr'} e itemType="https://schema.org/RealEstateListing">
       
       {/* Hero Section */}
-      <section className="relative h-[75vh] w-full bg-slate-900 overflow-hidden group">itemScop
+      <section className="relative h-[75vh] w-full bg-slate-900 overflow-hidden group">
         {hasImage(data.mainImage) && (
           <Image 
             src={urlFor(data.mainImage).url()} 
@@ -505,23 +509,23 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
   </section>
 )}
 
-            {(data.prosAr || data.consAr) && (
+            {(pros || cons) && (
                 <section className="py-20 bg-white">
                     <h2 className="text-3xl md:text-5xl font-black text-slate-950 mb-12 italic tracking-tighter uppercase leading-none">{isArabic ? 'التقييم الفني للمشروع' : 'Expert Evaluation'}</h2>
                     <div className="grid md:grid-cols-2 gap-8">
-                        {data.prosAr && (
+                        {pros && (
                             <div className="bg-emerald-50/40 p-10 rounded-[3rem] border border-emerald-100 hover:bg-emerald-50 transition-colors text-start">
                                 <h3 className="text-emerald-800 font-black text-2xl mb-6 flex items-center gap-3"><ThumbsUp size={28} className="text-emerald-600"/> {isArabic ? 'نقاط التميز' : 'Pros'}</h3>
                                 <ul className="space-y-4">
-                                    {data.prosAr.map((p,i) => (<li key={i} className="flex gap-4 text-emerald-950 font-bold text-base leading-snug"><CheckCircle className="w-6 h-6 text-emerald-500 shrink-0"/>{getSafeText(p)}</li>))}
+                                    {pros.map((p,i) => (<li key={i} className="flex gap-4 text-emerald-950 font-bold text-base leading-snug"><CheckCircle className="w-6 h-6 text-emerald-500 shrink-0"/>{getSafeText(p)}</li>))}
                                 </ul>
                             </div>
                         )}
-                        {data.consAr && (
+                        {cons && (
                             <div className="bg-rose-50/40 p-10 rounded-[3rem] border border-rose-100 hover:bg-rose-50 transition-colors text-start">
                                 <h3 className="text-rose-800 font-black text-2xl mb-6 flex items-center gap-3"><ThumbsDown size={28} className="text-rose-600"/> {isArabic ? 'نقاط للمراجعة' : 'Cons'}</h3>
                                 <ul className="space-y-4">
-                                    {data.consAr.map((c,i) => (<li key={i} className="flex gap-4 text-rose-950 font-medium text-base leading-snug"><div className="w-6 h-6 bg-rose-200 text-rose-700 rounded-full flex items-center justify-center text-xs font-black shrink-0">!</div>{getSafeText(c)}</li>))}
+                                    {cons.map((c,i) => (<li key={i} className="flex gap-4 text-rose-950 font-medium text-base leading-snug"><div className="w-6 h-6 bg-rose-200 text-rose-700 rounded-full flex items-center justify-center text-xs font-black shrink-0">!</div>{getSafeText(c)}</li>))}
                                 </ul>
                             </div>
                         )}
