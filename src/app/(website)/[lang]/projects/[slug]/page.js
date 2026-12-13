@@ -2,7 +2,8 @@ import { client } from '@/sanity/client';
 import { urlFor } from '@/sanity/image';
 import { hasImage } from '@/sanity/hasImage';
 import { getDefaultOgImage } from '@/sanity/defaultOg';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { findSlugIgnoringCase } from '@/sanity/findSlugCase';
 import { cache } from 'react';
 import ProjectClientUI from '@/components/templates/ProjectClientUI';
 import { CONTACT_INFO } from '@/components/constants/contact';
@@ -54,7 +55,7 @@ const getProject = cache(async (slug, lang) => {
   const query = `*[_type == "project" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
     _id,
     titleAr, titleEn, customH1Ar, customH1En,
-    seo { metaTitleAr, metaTitleEn, metaDescAr, metaDescEn, ogImage, schemaType },
+    seo { metaTitleAr, metaTitleEn, metaDescAr, metaDescEn, ogImage, schemaType, noIndex },
     mainImage, gallery, videoUrl,
     price, downPayment, installments, minArea, finishingType, deliveryDate,
     isNewLaunch, isReadyToMove, editorRating,
@@ -119,6 +120,8 @@ export async function generateMetadata({ params }) {
     title: { absolute: cleanTitle },
     description: cleanDesc.substring(0, 160),
     metadataBase: new URL(BASE_URL),
+    // المشروع اللي عليه noIndex في Sanity (وبالتالي مش في sitemap) الصفحة نفسها تقول لجوجل ميفهرسهاش
+    ...(seo?.noIndex === true ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: currentPath, languages: { 'ar': `${BASE_URL}/ar/projects/${slug}/`, 'en': `${BASE_URL}/en/projects/${slug}/`, 'x-default': `${BASE_URL}/ar/projects/${slug}/` } },
     openGraph: { title: cleanTitle, description: cleanDesc, url: currentPath, images: [{ url: getSafeImageUrl(seo?.ogImage || data.mainImage, await getDefaultOgImage()), width: 1200, height: 630 }], locale: isAr ? 'ar_EG' : 'en_US', type: 'article' },
   };
@@ -132,7 +135,12 @@ export default async function ProjectDetailPage({ params }) {
   const isAr = lang === 'ar';
 
   const data = await getProject(slug, lang);
-  if (!data) return notFound();
+  if (!data) {
+    // نفس المشروع بحروف كبيرة/صغيرة مختلفة ← تحويل دائم للرابط الصحيح
+    const realSlug = await findSlugIgnoringCase('project', slug);
+    if (realSlug) permanentRedirect(`/${lang}/projects/${realSlug}/`);
+    return notFound();
+  }
 
   const sanitizedData = {
     ...data,

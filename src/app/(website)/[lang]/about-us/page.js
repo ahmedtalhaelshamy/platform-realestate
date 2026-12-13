@@ -61,6 +61,7 @@ export async function generateMetadata({ params }) {
       languages: { 
         'ar': `${BASE_URL}/ar/about-us/`, 
         'en': `${BASE_URL}/en/about-us/`,
+        'x-default': `${BASE_URL}/ar/about-us/`,
       }
     },
     openGraph: {

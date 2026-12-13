@@ -27,7 +27,7 @@ export async function generateStaticParams() {
   return locations.flatMap((loc) => [{ lang: 'ar', slug: loc.slug }, { lang: 'en', slug: loc.slug }]);
 }
 
-export const revalidate = false;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { slug, lang } = await params;
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }) {
     description: getSafeText(data.seoDescAr || data.seoDescEn).substring(0, 160),
     alternates: { 
       canonical: `${BASE_URL}/${lang}/locations/${slug}/`,
-      languages: { 'ar': `${BASE_URL}/ar/locations/${slug}/`, 'en': `${BASE_URL}/en/locations/${slug}/` }
+      languages: { 'ar': `${BASE_URL}/ar/locations/${slug}/`, 'en': `${BASE_URL}/en/locations/${slug}/`, 'x-default': `${BASE_URL}/ar/locations/${slug}/` }
     },
     openGraph: { title, images: [{ url: ogImageUrl }], locale: isAr ? 'ar_EG' : 'en_US', type: 'website' }
   };

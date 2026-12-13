@@ -5,7 +5,8 @@ import {
   MessageCircle, HelpCircle, CheckCircle2, ArrowRight, Cpu, ChevronDown
 } from 'lucide-react';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { findSlugIgnoringCase } from '@/sanity/findSlugCase';
 import { PortableText } from '@portabletext/react'; 
 import { client } from '@/sanity/client';
 import { urlFor } from '@/sanity/image';
@@ -16,7 +17,7 @@ import Link from 'next/link';
 
 // ✅ PERFORMANCE: ISR
 export const dynamic = 'force-static';
-export const revalidate = false;
+export const revalidate = 3600;
 
 const BASE_URL = 'https://platformrealestate.co';
 
@@ -85,7 +86,8 @@ export async function generateMetadata({ params }) {
       canonical: `${BASE_URL}/${lang}/developers/${slug}/`,
       languages: { 
         'ar': `${BASE_URL}/ar/developers/${slug}/`, 
-        'en': `${BASE_URL}/en/developers/${slug}/` 
+        'en': `${BASE_URL}/en/developers/${slug}/`,
+        'x-default': `${BASE_URL}/ar/developers/${slug}/`
       },
     },
     openGraph: {
@@ -120,7 +122,12 @@ export default async function DeveloperDetailPage({ params }) {
   const isAr = lang === 'ar';
   const data = await getDeveloperData(slug, lang);
   
-  if (!data?.developer) return notFound();
+  if (!data?.developer) {
+    // نفس المطور بحروف كبيرة/صغيرة مختلفة ← تحويل دائم للرابط الصحيح
+    const realSlug = await findSlugIgnoringCase('developer', slug);
+    if (realSlug) permanentRedirect(`/${lang}/developers/${realSlug}/`);
+    return notFound();
+  }
 
   const { developer, projects, relatedPosts } = data;
   const devName = getSafeText(isAr ? developer.nameAr : developer.nameEn);

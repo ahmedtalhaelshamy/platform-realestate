@@ -57,7 +57,12 @@ export async function generateMetadata({ params }) {
     description: description,
     metadataBase: new URL(baseUrl),
     alternates: { 
-      canonical: `${baseUrl}/${lang}/privacy/` 
+      canonical: `${baseUrl}/${lang}/privacy/`,
+      languages: {
+        'ar': `${baseUrl}/ar/privacy/`,
+        'en': `${baseUrl}/en/privacy/`,
+        'x-default': `${baseUrl}/ar/privacy/`,
+      }
     },
     openGraph: {
       title,
