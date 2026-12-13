@@ -325,7 +325,17 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             </div>
          <div className="flex items-center gap-3 text-xl text-slate-200 font-bold relative z-10 bg-white/5 w-fit px-4 py-2 rounded-xl backdrop-blur-md border border-white/10">
     <MapPin className="text-[#C02026] w-6 h-6" /> 
-    <span>{txt(data.districtData?.nameAr, data.districtData?.nameEn)}</span>
+    {data.districtData?.slug ? (
+      <Link href={`/${lang}/districts/${data.districtData.slug}/`} className="hover:text-white hover:underline underline-offset-4 transition-colors">
+        {txt(data.districtData?.nameAr, data.districtData?.nameEn)}
+      </Link>
+    ) : data.locationData?.slug ? (
+      <Link href={`/${lang}/locations/${data.locationData.slug}/`} className="hover:text-white hover:underline underline-offset-4 transition-colors">
+        {txt(data.locationData?.nameAr, data.locationData?.nameEn)}
+      </Link>
+    ) : (
+      <span>{txt(data.districtData?.nameAr, data.districtData?.nameEn)}</span>
+    )}
 </div>
           </div>
         </div>
@@ -550,7 +560,13 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                         ) : <div className="w-32 h-32 md:w-48 md:h-48 bg-white/5 rounded-[2.5rem] flex items-center justify-center shrink-0"><Building2 size={60} className="text-white/20"/></div>}
                         <div className="flex-1">
                             <div className="text-[10px] font-black text-[#C02026] uppercase tracking-[0.4em] mb-3">{isArabic ? 'المطور العقاري المعتمد' : 'Verified Partner'}</div>
-                            <h3 className="text-4xl md:text-6xl font-black text-white italic tracking-tighter uppercase mb-6 leading-none">{txt(data.developer.nameAr, data.developer.nameEn)}</h3>
+                            <h3 className="text-4xl md:text-6xl font-black text-white italic tracking-tighter uppercase mb-6 leading-none">
+                              {data.developer.slug ? (
+                                <Link href={`/${lang}/developers/${data.developer.slug}/`} className="hover:text-[#C02026] transition-colors">
+                                  {txt(data.developer.nameAr, data.developer.nameEn)}
+                                </Link>
+                              ) : txt(data.developer.nameAr, data.developer.nameEn)}
+                            </h3>
                             <p className="text-slate-400 text-base md:text-lg leading-relaxed line-clamp-6 mb-6">{txt(data.developer.descriptionAr, data.developer.descriptionEn)}</p>
                             
                             {data.developerProjects?.length > 0 && (

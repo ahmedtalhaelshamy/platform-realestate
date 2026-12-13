@@ -9,7 +9,7 @@ import {
   Loader2, Navigation, Target
 } from 'lucide-react';
 
-import { client } from '@/sanity/client'; 
+import useServerSearch from '@/hooks/useServerSearch';
 
 const TYPE_CONFIG = {
   residential: { icon: Home, color: 'text-emerald-700', bg: 'bg-emerald-50', ar: 'سكني', en: 'Residential' },
@@ -20,24 +20,16 @@ const TYPE_CONFIG = {
   default: { icon: LayoutGrid, color: 'text-slate-600', bg: 'bg-slate-100', ar: 'مشروع', en: 'Project' }
 };
 
-// دالة لتوحيد الحروف لتجاهل الفروق الدقيقة في الكتابة
-const normalizeSearch = (text) => {
-  if (!text) return '';
-  return text.toString().toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ي/g, 'ى');
-};
-
 export default function SearchBar({ lang }) {
   const router = useRouter();
   const isAr = lang === 'ar';
   const dropdownRef = useRef(null);
 
-  const [data, setData] = useState({ projects: [], developers: [], districts: [] });
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // الطلب الأول بيتم عند أول تركيز على خانة البحث، والبحث نفسه على السيرفر (مخزّن) مش من Sanity في المتصفح
+  const [activated, setActivated] = useState(false);
+  const { data: results, loading } = useServerSearch(query, activated);
 
   // تتبع الكلمات البحثية في GA4
   const trackSearch = (searchTerm) => {
@@ -46,51 +38,19 @@ export default function SearchBar({ lang }) {
     }
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchSearchIntel() {
-      try {
-        // 🚀 تعديل GROQ: جلب الأسماء باللغتين للبحث فيهما معاً
-        const groqQuery = `{
-          "projects": *[_type == "project" && !(_id in path("drafts.**"))] | order(isFeatured desc, _createdAt desc){ 
-            _id, 
-            titleAr,
-            titleEn,
-            "titleDisplay": coalesce(${isAr ? 'titleAr' : 'titleEn'}, titleEn, titleAr), 
-            "slug": slug.current, 
-            projectType,
-            "districtNameAr": district->nameAr,
-            "districtNameEn": district->nameEn,
-            "districtDisplay": coalesce(district->nameAr, district->nameEn, "N/A")
-          },
-          "developers": *[_type == "developer" && !(_id in path("drafts.**"))] | order(_createdAt desc){ 
-            _id, 
-            nameAr,
-            nameEn,
-            "nameDisplay": coalesce(${isAr ? 'nameAr' : 'nameEn'}, nameEn, nameAr), 
-            "slug": slug.current 
-          },
-          "districts": *[_type == "district" && !(_id in path("drafts.**"))] | order(_createdAt desc){ 
-            _id, 
-            nameAr,
-            nameEn,
-            "nameDisplay": coalesce(${isAr ? 'nameAr' : 'nameEn'}, nameEn, nameAr), 
-            "slug": slug.current 
-          }
-        }`;
-        
-        const result = await client.fetch(groqQuery, {}, { cache: 'no-store' });
-        
-        if (isMounted) setData(result);
-      } catch (err) {
-        console.error("Search Intel Error:", err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    }
-    fetchSearchIntel();
-    return () => { isMounted = false; };
-  }, [isAr]);
+  // تجهيز الحقول المعروضة حسب لغة الواجهة
+  const data = useMemo(() => {
+    const pick = (ar, en) => (isAr ? (ar || en) : (en || ar));
+    return {
+      projects: (results.projects || []).map(p => ({
+        ...p,
+        titleDisplay: pick(p.titleAr, p.titleEn),
+        districtDisplay: p.districtNameAr || p.districtNameEn || 'N/A',
+      })),
+      developers: (results.developers || []).map(d => ({ ...d, nameDisplay: pick(d.nameAr, d.nameEn) })),
+      districts: (results.districts || []).map(d => ({ ...d, nameDisplay: pick(d.nameAr, d.nameEn) })),
+    };
+  }, [results, isAr]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -100,31 +60,12 @@ export default function SearchBar({ lang }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // 🚀 الفلترة الذكية: البحث في اللغتين بغض النظر عن لغة الواجهة
-  const suggestions = useMemo(() => {
-    if (!query.trim()) return { projects: [], developers: [], districts: [] };
-    
-    const term = normalizeSearch(query.trim());
-    
-    return {
-      projects: data.projects.filter(p => 
-        normalizeSearch(p.titleAr).includes(term) || 
-        normalizeSearch(p.titleEn).includes(term) ||
-        normalizeSearch(p.districtNameAr).includes(term) ||
-        normalizeSearch(p.districtNameEn).includes(term)
-      ).slice(0, 5),
-      
-      developers: data.developers.filter(d => 
-        normalizeSearch(d.nameAr).includes(term) ||
-        normalizeSearch(d.nameEn).includes(term)
-      ).slice(0, 3),
-      
-      districts: data.districts.filter(dist => 
-        normalizeSearch(dist.nameAr).includes(term) ||
-        normalizeSearch(dist.nameEn).includes(term)
-      ).slice(0, 3)
-    };
-  }, [query, data]);
+  // 🚀 الفلترة بتتم على السيرفر (في اللغتين وبتوحيد الحروف)، هنا بس تحديد عدد العناصر المعروضة
+  const suggestions = useMemo(() => ({
+    projects: data.projects.slice(0, 5),
+    developers: data.developers.slice(0, 3),
+    districts: data.districts.slice(0, 3),
+  }), [data]);
 
   const showDropdown = isFocused && (query.length > 0 || data.projects.length > 0);
 
@@ -148,7 +89,7 @@ export default function SearchBar({ lang }) {
         <input
           type="text"
           value={query}
-          onFocus={() => setIsFocused(true)}
+          onFocus={() => { setIsFocused(true); setActivated(true); }}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={isAr ? 'ابحث عن منطقة، كمبوند، أو مطور...' : 'Search area, compound, or titan...'}
           className="w-full bg-transparent border-none outline-none ring-0 focus:ring-0 px-6 py-4 md:py-6 text-lg md:text-xl text-slate-900 font-extrabold placeholder:text-slate-400 italic tracking-tight leading-relaxed"

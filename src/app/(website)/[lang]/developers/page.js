@@ -76,10 +76,7 @@ export default async function DevelopersPage({ params }) {
     title, "slug": slug.current, mainImage, overview, _createdAt
   }`, { lang });
 
-  // ✅ [تغذية محرك البحث - Omni Search]: جلب المشاريع، المناطق، والأحياء لتشغيل البحث السريع
-  const initialProjects = await client.fetch(`*[_type == "project" && !(_id in path("drafts.**"))] { _id, titleAr, titleEn, "slug": slug.current, mainImage }`);
-  const initialAreas = await client.fetch(`*[_type == "location" && !(_id in path("drafts.**"))] { _id, nameAr, nameEn, "slug": slug.current }`);
-  const initialDistricts = await client.fetch(`*[_type == "district" && !(_id in path("drafts.**"))] { _id, nameAr, nameEn, "slug": slug.current }`);
+  // البحث الشامل (مشاريع/مناطق/أحياء) بقى على السيرفر عبر /api/search/، فمش بنحمّل القوائم دي في الصفحة
 
   // ✅ [AEO & GEO]: بناء سكيما الـ CollectionPage وربط المطورين فيها
   const schemaData = {
@@ -109,9 +106,6 @@ export default async function DevelopersPage({ params }) {
         <DevelopersListClient 
           initialDevelopers={developers} 
           initialPosts={initialPosts} 
-          initialProjects={initialProjects}
-          initialAreas={initialAreas}
-          initialDistricts={initialDistricts}
           lang={lang} 
         />
       </Suspense>

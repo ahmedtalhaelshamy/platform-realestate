@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect } from 'react';
+import useServerSearch from '@/hooks/useServerSearch';
 import { urlFor } from '@/sanity/image';
 import { hasImage } from '@/sanity/hasImage';
 import Link from 'next/link';
@@ -14,15 +15,16 @@ const BASE_URL = 'https://platformrealestate.co';
 export default function DevelopersListClient({ 
   initialDevelopers = [], 
   initialPosts = [], 
-  initialProjects = [], 
-  initialAreas = [], 
-  initialDistricts = [], 
   lang 
 }) {
   const isAr = lang === 'ar';
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef(null);
+  const [visibleCount, setVisibleCount] = useState(12);
+
+  // البحث في المشاريع والمناطق والأحياء بيتم على السيرفر (مخزّن) مش بتحميلهم كلهم في الصفحة
+  const { data: serverResults } = useServerSearch(query, query.trim().length > 0);
 
   // إغلاق القائمة عند الضغط خارجها
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function DevelopersListClient({
       }));
 
     // ب. البحث في المشاريع (أول 3 نتائج)
-    initialProjects.filter(p => (p.titleAr || "").includes(s) || (p.titleEn || "").toLowerCase().includes(s))
+    (serverResults.projects || [])
       .slice(0, 3).forEach(p => results.push({
         _id: p._id,
         title: isAr ? p.titleAr : p.titleEn,
@@ -76,7 +78,7 @@ export default function DevelopersListClient({
       }));
 
     // ج. البحث في المناطق (أول نتيجتين)
-    initialAreas.filter(a => (a.nameAr || "").includes(s) || (a.nameEn || "").toLowerCase().includes(s))
+    (serverResults.areas || [])
       .slice(0, 2).forEach(a => results.push({
         _id: a._id,
         title: isAr ? a.nameAr : a.nameEn,
@@ -88,7 +90,7 @@ export default function DevelopersListClient({
       }));
 
     // د. البحث في الأحياء (أول نتيجتين)
-    initialDistricts.filter(d => (d.nameAr || "").includes(s) || (d.nameEn || "").toLowerCase().includes(s))
+    (serverResults.districts || [])
       .slice(0, 2).forEach(d => results.push({
         _id: d._id,
         title: isAr ? d.nameAr : d.nameEn,
@@ -100,7 +102,7 @@ export default function DevelopersListClient({
       }));
 
     return results;
-  }, [query, initialDevelopers, initialProjects, initialAreas, initialDistricts, isAr, lang]);
+  }, [query, initialDevelopers, serverResults, isAr, lang]);
 
   const whatsappNum = (CONTACT_INFO.whatsapp || "").toString().replace(/\D/g, '');
 
@@ -191,7 +193,7 @@ export default function DevelopersListClient({
       {/* 🏙️ DEVELOPERS GRID (✅ تم دعمه بـ ItemList Microdata) */}
       <section className="max-w-7xl mx-auto px-6 py-20">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-10" itemScope itemType="https://schema.org/ItemList">
-          {filteredDevelopers.map((dev, index) => (
+          {(query.trim() ? filteredDevelopers : filteredDevelopers.slice(0, visibleCount)).map((dev, index) => (
             <Link prefetch={false} 
               key={dev._id} 
               href={`/${lang}/developers/${dev.slug}/`} 
@@ -222,6 +224,37 @@ export default function DevelopersListClient({
              </div>
           )}
         </div>
+
+        {/* تحميل المزيد: بيعرض 12 مطور في كل مرة */}
+        {!query.trim() && visibleCount < filteredDevelopers.length && (
+          <div className="flex justify-center mt-14">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + 12)}
+              className="bg-slate-900 text-white px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#C02026] transition-all shadow-xl active:scale-95"
+            >
+              {isAr ? `عرض المزيد (${filteredDevelopers.length - visibleCount})` : `Load more (${filteredDevelopers.length - visibleCount})`}
+            </button>
+          </div>
+        )}
+
+        {/* فهرس روابط لكل المطورين (روابط حقيقية في الـ HTML) عشان جوجل يوصل لكل مطور حتى قبل الضغط على "عرض المزيد" */}
+        {!query.trim() && visibleCount < filteredDevelopers.length && (
+          <details className="mt-10 max-w-5xl mx-auto text-start">
+            <summary className="cursor-pointer text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-[#C02026]">
+              {isAr ? `كل المطورين (${filteredDevelopers.length})` : `All developers (${filteredDevelopers.length})`}
+            </summary>
+            <ul className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-2 text-sm font-bold text-slate-600">
+              {filteredDevelopers.map((dev) => (
+                <li key={dev._id}>
+                  <Link prefetch={false} href={`/${lang}/developers/${dev.slug}/`} className="hover:text-[#C02026] transition-colors">
+                    {isAr ? dev.nameAr : dev.nameEn}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       {/* 📰 ✅ قسم أخبار العمالقة (تم دعمه بـ ItemList Microdata) */}

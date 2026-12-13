@@ -1,5 +1,6 @@
 import { client } from '@/sanity/client';
 import ProjectCard from '@/components/ProjectCard';
+import LoadMoreGrid from '@/components/LoadMoreGrid';
 import SearchFilter from '@/components/SearchFilter';
 import Breadcrumbs from '@/components/Breadcrumbs'; 
 import { CONTACT_INFO } from '@/components/constants/contact';
@@ -254,13 +255,20 @@ async function ProjectsGrid({ filters, lang }) {
             {/* حقن سكيما القائمة في الكود */}
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-14 lg:gap-16">
+            {/* أول 12 مشروع + "عرض المزيد"، وكل الروابط موجودة كروابط حقيقية في الصفحة (وفي ItemList وsitemap) */}
+            <LoadMoreGrid
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-14 lg:gap-16"
+              lang={lang}
+              initial={12}
+              step={12}
+              links={projects.map((p) => ({ href: `/${lang}/projects/${p.slug}/`, label: isAr ? p.titleAr : p.titleEn }))}
+            >
                 {projects.map((project, index) => (
-                    <div key={project._id} className="animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                    <div key={project._id} className="animate-fade-in-up" style={{ animationDelay: `${(index % 12) * 0.1}s` }}>
                       <ProjectCard lang={lang} data={project} isPriority={index === 0} />
                     </div>
                 ))}
-            </div>
+            </LoadMoreGrid>
         </>
     );
 }

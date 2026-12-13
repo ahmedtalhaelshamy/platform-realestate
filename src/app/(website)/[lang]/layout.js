@@ -50,6 +50,17 @@ async function getSiteSettings() {
   }
 }
 
+// قائمة المناطق في الـ Navbar: بتتجلب على السيرفر ومخزّنة ساعة (بدل ما كل زائر يجيبها من Sanity بمتصفحه)
+async function getNavLocations() {
+  try {
+    const query = `*[_type == "location" && defined(slug.current)] | order(order asc) { nameAr, nameEn, "slug": slug.current }`;
+    return (await client.fetch(query, {}, { next: { revalidate: 3600 } })) || [];
+  } catch (error) {
+    console.error("Layout Nav Locations Fetch Error:", error);
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   // لغة غير مدعومة: لا نورّث أي canonical/alternates ونمنع الفهرسة فقط
@@ -106,7 +117,7 @@ export default async function WebsiteLayout({ children, params }) {
   const { lang } = await params;
   if (!SUPPORTED_LANGS.includes(lang)) notFound();
   const isAr = lang === 'ar';
-  const [settings, defaultOg] = await Promise.all([getSiteSettings(), getDefaultOgImage()]);
+  const [settings, defaultOg, navLocations] = await Promise.all([getSiteSettings(), getDefaultOgImage(), getNavLocations()]);
   const baseUrl = 'https://platformrealestate.co';
 
   // ✅ تجميع روابط السوشيال ميديا لإخبار جوجل أنهم نفس الكيان (Entity Linking)
@@ -177,7 +188,7 @@ export default async function WebsiteLayout({ children, params }) {
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:z-[9999] focus:bg-brand-red focus:text-white focus:p-4 focus:rounded-lg">
           {isAr ? 'تخطي للمحتوى الرئيسي' : 'Skip to main content'}
         </a>
-        <Navbar lang={lang} contactInfo={settings?.contactInfo} />
+        <Navbar lang={lang} contactInfo={settings?.contactInfo} locations={navLocations} />
         <main id="main-content" className="flex-grow relative w-full outline-none" role="main">
           {children}
         </main>
