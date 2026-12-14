@@ -157,9 +157,13 @@ export default async function ProjectDetailPage({ params }) {
 
   const breadcrumbItems = [
     { label: isAr ? 'المشاريع' : 'Projects', href: `/${lang}/projects/` },
-    { label: sanitizedData.districtName || (isAr ? 'المنطقة' : 'District'), href: data.locationData?.slug ? `/${lang}/locations/${data.locationData.slug}/` : undefined },
+    // نخفي عنصر المنطقة لو مفيش اسم منطقة ولا مدينة (بدل كلمة "المنطقة" العامة)
+    ...((sanitizedData.districtName || sanitizedData.cityName)
+      ? [{ label: sanitizedData.districtName || sanitizedData.cityName, href: data.locationData?.slug ? `/${lang}/locations/${data.locationData.slug}/` : undefined }]
+      : []),
     { label: sanitizedData.computedH1 }
   ];
+  const addressLocality = sanitizedData.districtName || sanitizedData.cityName || '';
 
   const currentUrl = `${BASE_URL}/${lang}/projects/${slug}/`;
   
@@ -193,7 +197,12 @@ export default async function ProjectDetailPage({ params }) {
         'image': getSafeImageUrl(data.mainImage, await getDefaultOgImage()),
         'url': currentUrl,
         'brand': { '@type': 'Brand', 'name': sanitizedData.developerName },
-        'address': { '@type': 'PostalAddress', 'addressLocality': sanitizedData.districtName, 'addressRegion': sanitizedData.cityName, 'addressCountry': 'EG' }
+        'address': {
+          '@type': 'PostalAddress',
+          ...(addressLocality ? { 'addressLocality': addressLocality } : {}),
+          ...(sanitizedData.cityName ? { 'addressRegion': sanitizedData.cityName } : {}),
+          'addressCountry': 'EG'
+        }
       }
     ]
   };

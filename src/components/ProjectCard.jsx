@@ -81,9 +81,12 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
 
   const developer = isAr ? project.developer?.nameAr : project.developer?.nameEn;
   
-  const formattedPrice = isAr 
-    ? (new Intl.NumberFormat('ar-EG', { notation: "compact" }).format(project.price || 0) + ' ج.م')
-    : (new Intl.NumberFormat('en-US', { notation: "compact" }).format(project.price || 0) + ' EGP');
+  const hasPrice = Number(project.price) > 0;
+  const formattedPrice = !hasPrice ? '' : (isAr 
+    ? (new Intl.NumberFormat('ar-EG', { notation: "compact" }).format(project.price) + ' ج.م')
+    : (new Intl.NumberFormat('en-US', { notation: "compact" }).format(project.price) + ' EGP'));
+  const hasInstallments = Number(project.installments) > 0;
+  const hasDownPayment = Number(project.downPayment) > 0;
 
   const projectUrl = `/${lang}/projects/${project.slug}/`;
 
@@ -133,11 +136,13 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
           </div>
         </div>
 
+        {hasPrice && (
         <div className="absolute bottom-4 start-4 z-20 pointer-events-none">
             <div className="bg-slate-950/95 backdrop-blur-md px-5 py-2.5 rounded-2xl shadow-2xl border border-white/10 text-white font-black text-sm italic tracking-tighter">
               {formattedPrice}
             </div>
         </div>
+        )}
       </div>
 
       {/* ℹ️ Content Info */}
@@ -163,16 +168,22 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-3 mb-6 mt-auto">
+        {(hasInstallments || hasDownPayment) && (
+        <div className={`grid ${hasInstallments && hasDownPayment ? 'grid-cols-2' : 'grid-cols-1'} gap-3 mb-6 mt-auto`}>
+          {hasInstallments && (
           <div className="bg-brand-gray-50 p-3.5 rounded-[1.5rem] border border-slate-100 text-center transition-all hover:bg-white hover:border-[#C02026]/20">
-            <p className="text-sm font-black text-slate-900 leading-none mb-1.5 italic">{project.installments || '0'} {isAr ? 'سنوات' : 'Yrs'}</p>
+            <p className="text-sm font-black text-slate-900 leading-none mb-1.5 italic">{project.installments} {isAr ? 'سنوات' : 'Yrs'}</p>
             <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest">{isAr ? 'تقسيط' : 'Plan'}</p>
           </div>
+          )}
+          {hasDownPayment && (
           <div className="bg-brand-gray-50 p-3.5 rounded-[1.5rem] border border-slate-100 text-center transition-all hover:bg-white hover:border-[#C02026]/20">
-            <p className="text-sm font-black text-slate-900 leading-none mb-1.5 italic">{project.downPayment || '0'}%</p>
+            <p className="text-sm font-black text-slate-900 leading-none mb-1.5 italic">{project.downPayment}%</p>
             <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest">{isAr ? 'مقدم' : 'Down'}</p>
           </div>
+          )}
         </div>
+        )}
       </div>
 
       {/* 📞 CTA Actions */}
