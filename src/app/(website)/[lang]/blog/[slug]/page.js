@@ -245,7 +245,7 @@ export default async function PostPage({ params }) {
                {post.relatedProjects?.map((proj) => (
                  <Link prefetch={false} key={proj._id} href={`/${lang}/projects/${proj.slug}/`} className="group flex items-center gap-6 bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-red-100">
                     <div className="relative w-20 h-20 shrink-0 rounded-[1.5rem] overflow-hidden">
-                      {hasImage(proj.mainImage) && <Image src={urlFor(proj.mainImage).url()} alt="proj" fill className="object-cover group-hover:scale-110 transition-transform" unoptimized={true} />}
+                      {hasImage(proj.mainImage) && <Image src={urlFor(proj.mainImage).url()} alt="proj" fill className="object-cover group-hover:scale-110 transition-transform" sizes="(max-width: 768px) 100vw, 400px" />}
                     </div>
                     <div className="text-start overflow-hidden">
                       <span className="text-[9px] font-black text-[#C02026] uppercase mb-1 block">{isAr ? "مشروع عقاري" : "Project"}</span>
@@ -258,7 +258,7 @@ export default async function PostPage({ params }) {
                {post.relatedDevelopers?.map((dev) => (
                  <Link prefetch={false} key={dev._id} href={`/${lang}/developers/${dev.slug}/`} className="group flex items-center gap-6 bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-red-100">
                     <div className="relative w-20 h-20 shrink-0 rounded-[1.5rem] overflow-hidden bg-slate-50 p-3">
-                      {hasImage(dev.logo) && <Image src={urlFor(dev.logo).url()} alt="dev" fill className="object-contain group-hover:scale-110 transition-transform" unoptimized={true} />}
+                      {hasImage(dev.logo) && <Image src={urlFor(dev.logo).url()} alt="dev" fill className="object-contain group-hover:scale-110 transition-transform" sizes="(max-width: 768px) 50vw, 300px" />}
                     </div>
                     <div className="text-start">
                       <span className="text-[9px] font-black text-[#C02026] uppercase mb-1 block">{isAr ? "المطور العقاري" : "Developer"}</span>
@@ -271,7 +271,7 @@ export default async function PostPage({ params }) {
                {post.relatedLocations?.map((loc) => (
                  <Link prefetch={false} key={loc._id} href={`/${lang}/locations/${loc.slug}/`} className="group flex items-center gap-6 bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-red-100">
                     <div className="relative w-20 h-20 shrink-0 rounded-[1.5rem] overflow-hidden">
-                      {hasImage(loc.image) && <Image src={urlFor(loc.image).url()} alt="loc" fill className="object-cover group-hover:scale-110 transition-transform" unoptimized={true} />}
+                      {hasImage(loc.image) && <Image src={urlFor(loc.image).url()} alt="loc" fill className="object-cover group-hover:scale-110 transition-transform" sizes="(max-width: 768px) 100vw, 400px" />}
                     </div>
                     <div className="text-start">
                       <span className="text-[9px] font-black text-[#C02026] uppercase mb-1 block">{isAr ? "المدينة / المنطقة" : "City / Location"}</span>
@@ -284,7 +284,7 @@ export default async function PostPage({ params }) {
                {post.relatedDistricts?.map((dist) => (
                  <Link prefetch={false} key={dist._id} href={`/${lang}/districts/${dist.slug}/`} className="group flex items-center gap-6 bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-red-100">
                     <div className="relative w-20 h-20 shrink-0 rounded-[1.5rem] overflow-hidden">
-                      {hasImage(dist.image) && <Image src={urlFor(dist.image).url()} alt="dist" fill className="object-cover group-hover:scale-110 transition-transform" unoptimized={true} />}
+                      {hasImage(dist.image) && <Image src={urlFor(dist.image).url()} alt="dist" fill className="object-cover group-hover:scale-110 transition-transform" sizes="(max-width: 768px) 100vw, 400px" />}
                     </div>
                     <div className="text-start">
                       <span className="text-[9px] font-black text-[#C02026] uppercase mb-1 block">{isAr ? "الحي السكني" : "District"}</span>

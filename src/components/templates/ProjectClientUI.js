@@ -12,7 +12,8 @@ import dynamic from 'next/dynamic';
 const AutoProjectCarousel = dynamic(() => import('../AutoProjectsCarousel'));
 import Breadcrumbs from '../Breadcrumbs'; 
 const ProjectGallery = dynamic(() => import('../ProjectGallery')); 
-import InstallmentCalculator from '@/components/InstallmentCalculator';
+// الحاسبة تحت الـ Hero: chunk منفصل (SSR شغال فالـ HTML زي ما هو)
+const InstallmentCalculator = dynamic(() => import('@/components/InstallmentCalculator'));
 import { sendGAEvent } from '@next/third-parties/google';
 
 import { 
@@ -592,7 +593,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                                {data.developerProjects.map((p, i) => (
                                   <Link prefetch={false} key={i} href={`/${lang}/projects/${p.slug}/`} className="group flex items-center gap-5 bg-white/5 p-4 rounded-[2rem] hover:bg-white/10 border border-white/5 transition-all">
                                     {hasImage(p.mainImage) && <div className="relative w-20 h-20 shrink-0 rounded-2xl overflow-hidden shadow-xl">
-                                      <Image src={urlFor(p.mainImage).url()} fill className="object-cover group-hover:scale-110 transition-all duration-700" alt={txt(p.titleAr, p.titleEn)} unoptimized={true}/></div>}
+                                      <Image src={urlFor(p.mainImage).url()} fill className="object-cover group-hover:scale-110 transition-all duration-700" alt={txt(p.titleAr, p.titleEn)} sizes="80px" /></div>}
                                     <div className="overflow-hidden">
                                       <span className="font-black text-lg text-white group-hover:text-[#C02026] block truncate italic uppercase tracking-tighter">{txt(p.titleAr, p.titleEn)}</span>
                                       <span className="text-[10px] text-slate-500 font-bold flex items-center gap-1.5 uppercase mt-1"><MapPin size={12} className="text-[#C02026]" /> {txt(p.districtData?.nameAr, p.districtData?.nameEn)}</span>

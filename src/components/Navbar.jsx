@@ -48,6 +48,10 @@ export default function Navbar({ lang, locations = [] }) {
     if (!pathname) return isAr ? '/en/' : '/ar/';
     const segments = pathname.split('/').filter(Boolean);
     segments[0] = isAr ? 'en' : 'ar';
+    // المقال بلغة واحدة بس: نسخته باللغة التانية بتتحول، فالتبديل يروح لقائمة المدونة بالغة التانية
+    if (segments[1] === 'blog' && segments.length > 2) {
+      return `/${segments[0]}/blog/`;
+    }
     return `/${segments.join('/')}/`;
   }, [pathname, isAr]);
 
@@ -88,7 +92,7 @@ export default function Navbar({ lang, locations = [] }) {
     sizes="150px" 
     alt="Platform Real Estate" 
     // ✅ تم نقل الخاصية هنا كمكانها الصحيح كـ Prop
-    unoptimized={true} 
+
     className={`object-contain transition-all duration-500 ${logoFilter}`} 
   />
 </div>
@@ -177,7 +181,7 @@ export default function Navbar({ lang, locations = [] }) {
       >
         <div className="p-8 flex items-center justify-between border-b border-slate-50">
           <div className="relative w-28 h-10">
-            <Image src="/logo.webp" alt="Platform Logo" fill loading="lazy" decoding="async" className="object-contain" sizes="112px" unoptimized={true} />  
+            <Image src="/logo.webp" alt="Platform Logo" fill loading="lazy" decoding="async" className="object-contain" sizes="112px" />  
           </div>
           <button onClick={closeMenu} className="p-3 bg-slate-50 rounded-2xl text-slate-500"><X size={22}/></button>
         </div>

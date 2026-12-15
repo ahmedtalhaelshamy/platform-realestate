@@ -130,8 +130,10 @@ const CarouselProjectCard = ({ project, lang, isPriority }) => {
           notation: 'compact', 
           maximumFractionDigits: 1 
         }).format(project.price) 
-      : '---';
+      : '';
   }, [project?.price, isArabic]);
+  const hasInstallments = Number(project?.installments) > 0;
+  const hasDownPayment = Number(project?.downPayment) > 0;
 
   const whatsappNum = (CONTACT_INFO?.whatsapp || "").toString().replace(/\D/g,'');
   const phoneNum = (CONTACT_INFO?.phone || "").toString().replace(/\D/g,'');
@@ -200,25 +202,33 @@ const CarouselProjectCard = ({ project, lang, isPriority }) => {
         </div>
 
         {/* 📊 Key Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        {(hasInstallments || hasDownPayment) && (
+        <div className={`grid ${hasInstallments && hasDownPayment ? 'grid-cols-2' : 'grid-cols-1'} gap-3 mb-6`}>
+          {hasInstallments && (
           <div className="bg-brand-gray-50 p-3 rounded-2xl border border-slate-100 flex flex-col items-center justify-center transition-colors group-hover:bg-white group-hover:border-red-50">
-             <span className="text-sm font-black text-slate-900 leading-none mb-1">{project?.installments || '0'}</span>
+             <span className="text-sm font-black text-slate-900 leading-none mb-1">{project.installments}</span>
              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">{isArabic ? 'سنة تقسيط' : 'Years Plan'}</span>
           </div>
+          )}
+          {hasDownPayment && (
           <div className="bg-brand-gray-50 p-3 rounded-2xl border border-slate-100 flex flex-col items-center justify-center transition-colors group-hover:bg-white group-hover:border-red-50">
-             <span className="text-sm font-black text-slate-900 leading-none mb-1">{project?.downPayment || '0'}%</span>
+             <span className="text-sm font-black text-slate-900 leading-none mb-1">{project.downPayment}%</span>
              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">{isArabic ? 'مقدم حجز' : 'Down Pay'}</span>
           </div>
+          )}
         </div>
+        )}
 
         {/* 💰 Price Container */}
         <div className="bg-brand-dark p-4 rounded-2xl flex items-center justify-between mb-6 mt-auto shadow-xl">
+            {formattedPrice ? (
             <div className="flex flex-col text-start">
               <span className="text-lg font-black text-white tracking-tighter">
                 {formattedPrice} <span className="text-[10px] text-brand-red">{isArabic ? 'ج.م' : 'EGP'}</span>
               </span>
               <span className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">{isArabic ? 'يبدأ من' : 'Starts From'}</span>
             </div>
+            ) : <span />}
             <Link prefetch={false} 
               href={projectUrl} 
               className="bg-white/10 hover:bg-brand-red text-white w-10 h-10 rounded-xl transition-all flex items-center justify-center group/arrow outline-none"

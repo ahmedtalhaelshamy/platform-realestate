@@ -4,8 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { urlFor } from '@/sanity/client'; 
 import { filterImages } from '@/sanity/hasImage';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { LazyMotion, m } from 'framer-motion';
+import { Maximize2 } from 'lucide-react';
+
+const ProjectGalleryLightbox = dynamic(() => import('./ProjectGalleryLightbox'));
+// ميزات الأنيميشن (domAnimation) بتتحمّل async بعد أول رسم
+const loadMotionFeatures = () => import('framer-motion').then((mod) => mod.domAnimation);
 
 /**
  * 🎨 ProjectGallery - 2026 Ultra-Responsive Edition
@@ -64,9 +69,10 @@ export default function ProjectGallery({ images: rawImages = [], projectName = "
     <section className="w-full bg-white py-12 px-4 md:px-8 select-none" aria-label={isArabic ? 'معرض صور المشروع' : 'Project Visual Gallery'}>
       <div className="max-w-7xl mx-auto" dir={isArabic ? 'rtl' : 'ltr'}>
         
+        <LazyMotion features={loadMotionFeatures} strict>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 auto-rows-[160px] md:auto-rows-[240px]">
           {images.map((img, i) => (
-            <motion.div 
+            <m.div 
               key={img._key || i} 
               role="button"
               tabIndex={0}
@@ -98,95 +104,18 @@ export default function ProjectGallery({ images: rawImages = [], projectName = "
                     <Maximize2 className="text-white" size={24} />
                   </div>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
+        </LazyMotion>
       </div>
 
-      <AnimatePresence>
-        {index !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label={isArabic ? 'مستعرض الصور المكبرة' : 'Image Lightbox'}
-            dir="ltr" 
-            className="fixed inset-0 z-[1000000] bg-black/95 flex flex-col items-center justify-center touch-none backdrop-blur-xl"
-          >
-            <div className="absolute top-0 w-full p-6 md:p-10 flex justify-between items-center z-[100]">
-              <div className="flex items-center gap-4">
-                  <div className="bg-white/10 px-4 py-2 rounded-full border border-white/10">
-                    <span className="text-white font-mono text-sm tracking-widest">{index + 1} / {images.length}</span>
-                  </div>
-                  <span className="text-white/60 text-xs font-black uppercase tracking-widest hidden md:block">{projectName}</span>
-              </div>
-              <button 
-                onClick={() => setIndex(null)} 
-                className="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center hover:bg-brand-red hover:text-white transition-all duration-300 shadow-2xl active:scale-90 outline-none"
-              >
-                <X size={28} />
-              </button>
-            </div>
-
-            <motion.div
-              drag="y"
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={0.5}
-              onDragEnd={handleDragEnd}
-              className="relative w-full h-full flex items-center justify-center p-4 md:p-20 cursor-grab active:cursor-grabbing"
-            >
-              <motion.div 
-                key={index}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3 }}
-                className="relative w-full h-full flex items-center justify-center"
-              >
-                {/* 🚀 Lightbox Image Optimized with Bunny */}
-                <Image 
-                  src={urlFor(images[index]).url()}
-                  alt={`${projectName} full view ${index + 1}`}
-                  fill
-                  className="object-contain pointer-events-none drop-shadow-2xl select-none"
-                  sizes="100vw"
-                />
-              </motion.div>
-            </motion.div>
-
-            <div className="absolute inset-x-0 bottom-12 flex justify-center items-center gap-12 z-[100]">
-              <button 
-                onClick={isArabic ? next : prev} 
-                className="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hidden md:flex hover:bg-brand-red transition-all duration-300 shadow-xl outline-none"
-              >
-                <ChevronLeft size={32} />
-              </button>
-              
-              <div className="h-1 w-32 bg-white/10 rounded-full overflow-hidden hidden md:block" dir={isArabic ? 'rtl' : 'ltr'}>
-                  <motion.div 
-                    className="h-full bg-brand-red" 
-                    initial={{ width: 0 }}
-                    animate={{ width: `${((index + 1) / images.length) * 100}%` }}
-                    transition={{ type: 'spring', stiffness: 100 }}
-                  />
-              </div>
-
-              <button 
-                onClick={isArabic ? prev : next} 
-                className="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hidden md:flex hover:bg-brand-red transition-all duration-300 shadow-xl outline-none"
-              >
-                <ChevronRight size={32} />
-              </button>
-            </div>
-            
-            <div className="md:hidden absolute bottom-10 text-white/20 flex flex-col items-center gap-2">
-                <div className="w-8 h-1 bg-white/20 rounded-full" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">{isArabic ? 'اسحب للإغلاق' : 'Swipe to close'}</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {index !== null && (
+        <ProjectGalleryLightbox
+          index={index} setIndex={setIndex} images={images} projectName={projectName}
+          isArabic={isArabic} next={next} prev={prev} handleDragEnd={handleDragEnd}
+        />
+      )}
     </section>
   );
 }

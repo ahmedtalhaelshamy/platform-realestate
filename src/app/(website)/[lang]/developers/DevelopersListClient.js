@@ -146,7 +146,7 @@ export default function DevelopersListClient({
                         >
                           <div className="w-12 h-12 bg-slate-100 rounded-2xl p-2 shrink-0 border border-slate-200 group-hover:border-[#C02026]/30 transition-all flex items-center justify-center overflow-hidden relative">
                             {hasImage(item.image) ? (
-                              <Image src={urlFor(item.image).width(100).url()} alt={item.title} fill className="object-contain p-1" unoptimized={true} />
+                              <Image src={urlFor(item.image).width(100).url()} alt={item.title} fill className="object-contain p-1" sizes="96px" />
                             ) : (
                               item.icon === 'developer' ? <Building2 size={20} className="text-slate-400" /> :
                               item.icon === 'project' ? <Home size={20} className="text-slate-400" /> :
@@ -207,7 +207,7 @@ export default function DevelopersListClient({
               
               <div className="aspect-square w-full relative mb-6 bg-slate-50 rounded-[2rem] md:rounded-[3rem] p-6 border border-slate-100 group-hover:border-[#C02026]/30 transition-all">
                 {hasImage(dev.logo) ? (
-                  <Image src={urlFor(dev.logo).width(400).url()} alt={isAr ? dev.nameAr : dev.nameEn} fill className="object-contain p-4 grayscale group-hover:grayscale-0 transition-all duration-700" unoptimized={true} />
+                  <Image src={urlFor(dev.logo).width(400).url()} alt={isAr ? dev.nameAr : dev.nameEn} fill className="object-contain p-4 grayscale group-hover:grayscale-0 transition-all duration-700" sizes="(max-width: 768px) 50vw, 300px" />
                 ) : <div className="w-full h-full flex items-center justify-center"><Building2 size={40} className="text-slate-200" /></div>}
               </div>
               <h2 itemProp="name" className="text-base md:text-xl font-black text-slate-900 px-2 leading-tight uppercase italic overflow-visible w-full break-words">
@@ -288,7 +288,7 @@ export default function DevelopersListClient({
 
                 <div className="aspect-[16/10] relative overflow-hidden bg-slate-100">
                   {hasImage(post.mainImage) && (
-                    <Image src={urlFor(post.mainImage).width(600).url()} alt={post.title} fill className="object-cover group-hover:scale-110 transition-transform duration-[2s] " unoptimized={true} />
+                    <Image src={urlFor(post.mainImage).width(600).url()} alt={post.title} fill className="object-cover group-hover:scale-110 transition-transform duration-[2s] " sizes="(max-width: 768px) 100vw, 450px" />
                   )}
                   <div className={`absolute top-6 ${isAr ? 'right-6' : 'left-6'}`}>
                     <span className="bg-white/90 backdrop-blur-md text-slate-900 px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg">
