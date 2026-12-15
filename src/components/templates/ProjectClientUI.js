@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic';
 // مكونات ثقيلة (swiper / framer-motion) تحت الصفحة: تُحمَّل في chunk منفصل
 const AutoProjectCarousel = dynamic(() => import('../AutoProjectsCarousel'));
 import Breadcrumbs from '../Breadcrumbs'; 
+import WhenNearView from '../WhenNearView';
 const ProjectGallery = dynamic(() => import('../ProjectGallery')); 
 // الحاسبة تحت الـ Hero: chunk منفصل (SSR شغال فالـ HTML زي ما هو)
 const InstallmentCalculator = dynamic(() => import('@/components/InstallmentCalculator'));
@@ -573,7 +574,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                             {data.developerProjects?.length > 0 && (
                                 <div className="flex flex-wrap gap-2 mt-4">
                                     {data.developerProjects.map((p, i) => (
-                                        <Link prefetch={false} 
+                                        <Link 
                                             key={`tag-${i}`} 
                                             href={`/${lang}/projects/${p.slug}/`} 
                                             className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-[#C02026] border border-white/10 hover:border-[#C02026] rounded-full text-xs font-bold text-white transition-all duration-300 shadow-sm"
@@ -591,7 +592,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                             <h4 className="font-black mb-8 flex items-center justify-center md:justify-start gap-3 text-white uppercase tracking-widest text-sm"><div className="w-2 h-2 bg-[#C02026] rounded-full" /> {isArabic ? 'أبرز أعمال المطور الأخرى' : 'Landmark Projects'}</h4>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                {data.developerProjects.map((p, i) => (
-                                  <Link prefetch={false} key={i} href={`/${lang}/projects/${p.slug}/`} className="group flex items-center gap-5 bg-white/5 p-4 rounded-[2rem] hover:bg-white/10 border border-white/5 transition-all">
+                                  <Link key={i} href={`/${lang}/projects/${p.slug}/`} className="group flex items-center gap-5 bg-white/5 p-4 rounded-[2rem] hover:bg-white/10 border border-white/5 transition-all">
                                     {hasImage(p.mainImage) && <div className="relative w-20 h-20 shrink-0 rounded-2xl overflow-hidden shadow-xl">
                                       <Image src={urlFor(p.mainImage).url()} fill className="object-cover group-hover:scale-110 transition-all duration-700" alt={txt(p.titleAr, p.titleEn)} sizes="80px" /></div>}
                                     <div className="overflow-hidden">
@@ -663,7 +664,24 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                       <h2 className="text-4xl md:text-6xl font-black text-white italic tracking-tighter uppercase leading-none">{isArabic ? 'مشاريع مقترحة لك' : 'Recommended'}</h2>
                       <Link href={`/${lang}/projects/`} className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] hover:text-[#C02026] transition-colors">View All Directory</Link>
                   </div>
-                  <div className="w-full"><AutoProjectCarousel projects={similarProjects} lang={lang} isAr={isArabic} desktopSlides={3} /></div>
+                  <WhenNearView
+                    className="w-full"
+                    minHeight={520}
+                    fallback={
+                      <ul className="flex flex-wrap gap-3">
+                        {similarProjects.map((p) => (
+                          <li key={p._id || p.slug}>
+                            <Link href={`/${lang}/projects/${p.slug}/`} className="inline-flex items-center gap-2 px-5 py-3 bg-white/5 border border-white/10 rounded-full text-sm font-bold text-white">
+                              <Building2 size={14} className="opacity-70" />
+                              {txt(p.titleAr, p.titleEn)}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    }
+                  >
+                    <AutoProjectCarousel projects={similarProjects} lang={lang} isAr={isArabic} desktopSlides={3} />
+                  </WhenNearView>
               </div>
           </section>
       )}
