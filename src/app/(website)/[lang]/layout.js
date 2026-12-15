@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppBtn from '@/components/WhatsAppBtn'; 
 import CompareFloatingBar from '@/components/CompareFloatingBar';
+import RouteProgress from '@/components/RouteProgress';
 import { client } from '@/sanity/client';
 import { CONTACT_INFO } from '@/components/constants/contact';
 import Script from 'next/script';
@@ -188,6 +189,7 @@ export default async function WebsiteLayout({ children, params }) {
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:z-[9999] focus:bg-brand-red focus:text-white focus:p-4 focus:rounded-lg">
           {isAr ? 'تخطي للمحتوى الرئيسي' : 'Skip to main content'}
         </a>
+        <RouteProgress />
         <Navbar lang={lang} contactInfo={settings?.contactInfo} locations={navLocations} />
         <main id="main-content" className="flex-grow relative w-full outline-none" role="main">
           {children}

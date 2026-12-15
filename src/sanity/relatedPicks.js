@@ -73,7 +73,7 @@ const clean = ({ developerId, districtId, locationId, ...rest }) => rest;
  * @param current  { _id, slug, price, developerId, districtId, locationId }
  * @returns { developerProjects (حتى 6), similarProjects (حتى 8) }
  */
-export async function getRelatedPicks(current, { developerCount = 4, similarCount = 6 } = {}) {
+export async function getRelatedPicks(current, { developerCount = 6, similarCount = 8 } = {}) {
   const pool = (await getProjectPool()).filter((p) => p._id !== current._id && p.slug !== current.slug);
 
   const developerProjects = current.developerId
