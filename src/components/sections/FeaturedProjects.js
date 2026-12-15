@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import ProjectCard from '../ProjectCard'; 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Autoplay, Scrollbar, FreeMode, Pagination } from 'swiper/modules';
@@ -34,6 +34,27 @@ const TABS = [
 export default function FeaturedProjects({ projects = [], isAr, lang }) {
   const [activeTab, setActiveTab] = useState('all');
 
+  // ⚡ السلايدر بيتحرك لوحده بس وهو ظاهر على الشاشة، ويقف لما الزائر يعدّيه
+  const sectionRef = useRef(null);
+  const swiperRef = useRef(null);
+  const inViewRef = useRef(false);
+  const syncAutoplay = () => {
+    const sw = swiperRef.current;
+    if (!sw || sw.destroyed || !sw.autoplay) return;
+    if (inViewRef.current) { if (!sw.autoplay.running) sw.autoplay.start(); }
+    else if (sw.autoplay.running) sw.autoplay.stop();
+  };
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { inViewRef.current = true; syncAutoplay(); return; }
+    const io = new IntersectionObserver((entries) => {
+      inViewRef.current = entries.some((e) => e.isIntersecting);
+      syncAutoplay();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // ✅ التصفية الذكية باستخدام useMemo
   const filteredProjects = useMemo(() => {
     const currentTab = TABS.find(t => t.id === activeTab);
@@ -49,6 +70,7 @@ export default function FeaturedProjects({ projects = [], isAr, lang }) {
 
   return (
     <section 
+      ref={sectionRef}
       className="py-32 bg-white relative overflow-hidden group/featured" 
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -111,6 +133,7 @@ export default function FeaturedProjects({ projects = [], isAr, lang }) {
           <Swiper
             // ✅ الحل الجذري لمشاكل تغيير اللغة
             key={`${lang}-${activeTab}`} 
+            onSwiper={(sw) => { swiperRef.current = sw; syncAutoplay(); }}
             dir={isAr ? 'rtl' : 'ltr'}
             modules={[Navigation, Autoplay, Scrollbar, FreeMode, Pagination]}
             navigation={{

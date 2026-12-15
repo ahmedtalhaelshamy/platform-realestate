@@ -50,6 +50,42 @@ const getSafeImageUrl = (source, fallback) => {
 };
 
 /**
+ * ⚡ الصفحة بتبعت للمتصفح لغتها بس: نشيل نصوص اللغة التانية قبل ما نبعت الداتا
+ * لمكون العميل، عشان حجم الصفحة يقل. الاستعلام نفسه زي ما هو (الميتاداتا بتستخدمه).
+ */
+const BILINGUAL_FIELDS = [
+  'customH1', 'aiSummary',
+  'introTitle', 'introContent', 'locationTitle', 'locationContent',
+  'detailsTitle', 'detailsContent', 'areaTitle', 'areaContent',
+  'facilitiesTitle', 'facilitiesContent', 'unitsTitle', 'unitsContent',
+  'pricesTitle', 'pricesContent', 'paymentTitle', 'paymentContent',
+  'opinionTitle', 'opinionContent',
+];
+
+function onlyPageLanguage(data, isAr) {
+  const other = isAr ? 'En' : 'Ar';
+  const out = { ...data };
+  for (const base of BILINGUAL_FIELDS) delete out[base + other];
+
+  // المميزات والعيوب: الصفحة الإنجليزي بترجع للعربي لو الإنجليزي فاضي، فنسيب العربي في الحالة دي بس
+  const hasList = (v) => Array.isArray(v) && v.length > 0;
+  if (isAr) {
+    delete out.prosEn;
+    delete out.consEn;
+  } else {
+    if (hasList(out.prosEn)) delete out.prosAr;
+    if (hasList(out.consEn)) delete out.consAr;
+  }
+
+  if (out.developer) {
+    const dev = { ...out.developer };
+    delete dev['description' + other];
+    out.developer = dev;
+  }
+  return out;
+}
+
+/**
  * يجلب بيانات المشروع مرة واحدة لكل طلب (generateMetadata والصفحة يشتركان في نفس النتيجة)
  */
 const getProject = cache(async (slug, lang) => {
@@ -145,7 +181,7 @@ export default async function ProjectDetailPage({ params }) {
   });
 
   const sanitizedData = {
-    ...data,
+    ...onlyPageLanguage(data, isAr),
     developerProjects,
     titleAr: getSafeText(data.titleAr),
     titleEn: getSafeText(data.titleEn),

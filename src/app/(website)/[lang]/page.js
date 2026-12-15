@@ -112,7 +112,8 @@ export default async function HomePage({ params }) {
   if (!data) return notFound();
 
   const { settings, projects, developers } = data;
-  const marqueeItems = [...developers, ...developers, ...developers];
+  // ⚡ نسختين بس بدل 3 (كفاية للحركة المتصلة)، ونفس رابط الصورة فبتتحمّل مرة واحدة
+  const marqueeItems = [...developers, ...developers];
   const baseUrl = 'https://platformrealestate.co';
 
   // ✅ [AEO/GEO Graph Schema]: دمج الهوية مع الأسئلة الشائعة
@@ -263,7 +264,7 @@ export default async function HomePage({ params }) {
               <div className="relative flex items-center group py-40" role="region" aria-label="Developers Logo Marquee">
                   <div className="flex w-max animate-marquee gap-16 md:gap-32 items-center px-12 group-hover:[animation-play-state:paused]">
                     {marqueeItems.map((dev, idx) => (
-                      // النسخة الأولى بس لينكات، والنسختين المكررتين للحركة بس (نفس الشكل) عشان ميبقاش 3 لينكات لكل مطور
+                      // النسخة الأولى بس لينكات، والنسخة المكررة للحركة بس (نفس الشكل) عشان ميبقاش 3 لينكات لكل مطور
                       idx < developers.length ? (
                         <Link prefetch={false} 
                           key={`${dev._id}-${idx}`} 
@@ -323,8 +324,8 @@ export default async function HomePage({ params }) {
         </div>
 
         <style dangerouslySetInnerHTML={{ __html: `
-          @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-33.33%); } }
-          @keyframes marqueeRTL { 0% { transform: translateX(0); } 100% { transform: translateX(33.33%); } }
+          @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+          @keyframes marqueeRTL { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
           .animate-marquee { display: flex; animation: marquee 120s linear infinite; }
           html[dir="rtl"] .animate-marquee { animation-name: marqueeRTL; }
           @keyframes slow-zoom { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
@@ -361,7 +362,8 @@ const DeveloperLogoItem = ({ dev, isAr }) => {
                 src={urlFor(dev.logo).url()} 
                 alt={`${dev.nameEn} Logo`} 
                 fill 
-                sizes="(max-width: 768px) 200px, 320px"
+                sizes="(max-width: 768px) 120px, 240px"
+                quality={60}
                 className="object-contain" 
               />
             ) : (

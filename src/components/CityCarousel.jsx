@@ -12,10 +12,25 @@ export default function CityCarousel({ lang }) {
   const isAr = currentLang === 'ar';
   
   const scrollRef = useRef(null);
+  const placeholderRef = useRef(null);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
+  // ⚡ المناطق بتتجاب لما الزائر يقرب من القسم بس، مش أول ما الصفحة تفتح
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
+    if (shouldLoad) return;
+    const el = placeholderRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setShouldLoad(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setShouldLoad(true); io.disconnect(); }
+    }, { rootMargin: '400px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
     async function fetchLocations() {
       try {
         const query = `*[_type == "location" && defined(slug.current)] | order(order asc) {
@@ -35,7 +50,7 @@ export default function CityCarousel({ lang }) {
       }
     }
     fetchLocations();
-  }, []);
+  }, [shouldLoad]);
 
   const scroll = useCallback((direction) => {
     if (scrollRef.current) {
@@ -51,7 +66,7 @@ export default function CityCarousel({ lang }) {
 
   if (loading) {
     return (
-      <section className="py-24 bg-white" aria-busy="true">
+      <section ref={placeholderRef} className="py-24 bg-white" aria-busy="true">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex gap-6 overflow-hidden">
             {[1, 2, 3].map((i) => (
