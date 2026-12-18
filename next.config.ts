@@ -52,6 +52,31 @@ const nextConfig: NextConfig = {
       { source: '/ar/locations/fifth-settlement/', destination: '/ar/districts/fifth-settlement/', permanent: true },
       { source: '/en/locations/fifth-settlement/', destination: '/en/districts/fifth-settlement/', permanent: true },
 
+      // 🔁 404 → أقرب صفحة حالية (GSC + crawl، Dec 2026). قواعد ثابتة بالمسار الكامل بدون wildcards.
+      // أي رابط محذوف مش هنا بيفضل 404 عمداً. الخريطة: seo-agent/sites/platform.redirects.json
+      { source: '/en/projects/mayan/', destination: '/en/projects/mayan-shorouk/', permanent: true },
+      { source: '/ar/projects/mayan/', destination: '/ar/projects/mayan-shorouk/', permanent: true },
+      { source: '/en/projects/orbis/', destination: '/en/developers/orbis/', permanent: true },
+      { source: '/ar/developers/location/', destination: '/ar/developers/locations/', permanent: true },
+      { source: '/ar/developers/dubai/', destination: '/ar/developers/dubai-misr/', permanent: true },
+      { source: '/en/projects/chapters/', destination: '/en/projects/chapters-residence/', permanent: true },
+      { source: '/en/projects/artea/', destination: '/en/projects/artea-mall/', permanent: true },
+      { source: '/ar/projects/orbis/', destination: '/ar/developers/orbis/', permanent: true },
+      { source: '/ar/projects/west-leaves/', destination: '/ar/projects/leaves-west/', permanent: true },
+      { source: '/en/projects/hyde-park/', destination: '/en/developers/hyde-park-real-estate-developer/', permanent: true },
+      { source: '/ar/projects/artea/', destination: '/ar/projects/artea-mall/', permanent: true },
+      { source: '/en/developers/dubai/', destination: '/en/developers/dubai-misr/', permanent: true },
+      { source: '/ar/projects/mivida1/', destination: '/ar/projects/mivida/', permanent: true },
+      { source: '/en/projects/lucille-residence/', destination: '/en/projects/lusail-residence/', permanent: true },
+      { source: '/en/developers/location/', destination: '/en/developers/locations/', permanent: true },
+      { source: '/ar/projects/chapters/', destination: '/ar/projects/chapters-residence/', permanent: true },
+      { source: '/en/developers/lazora/', destination: '/en/developers/lazura/', permanent: true },
+      { source: '/ar/projects/hyde-park/', destination: '/ar/developers/hyde-park-real-estate-developer/', permanent: true },
+      { source: '/ar/projects/royals-ras-el-ekma/', destination: '/ar/projects/royals-ras-el-hekma/', permanent: true },
+      { source: '/en/projects/hava-residence-new-capital/', destination: '/en/projects/hava-residence/', permanent: true },
+      { source: '/ar/developer/mazaya-developments/', destination: '/ar/developers/mazaya/', permanent: true },
+      { source: '/ar/projects/lucille-residence/', destination: '/ar/projects/lusail-residence/', permanent: true },
+
       // 🔁 Slugs قديمة (GSC 404) ← أقرب مشروع حالي. أي رابط آخر محذوف يفضل 404 عمداً.
       // ملاحظة: redirects في Next غير حساسة لحالة الأحرف، فلا نضيف قاعدة تغيّر الحالة فقط
       // (مثل hyde-park-new-cairo ← hyde-park-New-Cairo) لأنها تصنع loop.
