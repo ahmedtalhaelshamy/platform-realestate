@@ -37,3 +37,5 @@ audit-input/
 AUDIT.md
 .env*
 node_modules
+seo-data/
+backup-*.tar.gz

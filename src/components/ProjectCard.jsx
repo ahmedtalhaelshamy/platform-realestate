@@ -92,6 +92,8 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
 
   return (
     <div 
+      data-ga-project={projectName}
+      data-ga-location="project_card"
       className={`group relative bg-white rounded-[2.5rem] p-4 border border-slate-100 transition-all duration-500 flex flex-col h-full shadow-sm hover:shadow-premium hover:-translate-y-1.5 overflow-hidden`} 
       dir={isAr ? 'rtl' : 'ltr'}
     >

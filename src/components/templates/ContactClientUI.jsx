@@ -8,6 +8,7 @@ import {
   MessageCircle, Sun, Moon, User, ShieldCheck
 } from 'lucide-react';
 import { CONTACT_INFO } from '@/components/constants/contact';
+import { trackEvent, getPageContext } from '@/lib/analytics';
 
 /**
  * 🛠️ دالة الأمان لمنع خطأ الـ Objects كأبناء لـ React
@@ -62,6 +63,11 @@ export default function ContactClientUI({ settings, isAr }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormStatus('submitting');
+
+    // valid submit (required fields passed): fire immediately, not after the timer/window.open.
+    // no personal data (name/phone/message) is ever sent to GA
+    const ctx = getPageContext();
+    trackEvent('generate_lead', { lead_method: 'contact_form', form_location: 'contact_page', page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
 
     const timeLabels = {
       morning: isAr ? 'صباحاً' : 'Morning',

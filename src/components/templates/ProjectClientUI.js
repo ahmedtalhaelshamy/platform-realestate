@@ -15,7 +15,6 @@ import WhenNearView from '../WhenNearView';
 const ProjectGallery = dynamic(() => import('../ProjectGallery')); 
 // الحاسبة تحت الـ Hero: chunk منفصل (SSR شغال فالـ HTML زي ما هو)
 const InstallmentCalculator = dynamic(() => import('@/components/InstallmentCalculator'));
-import { sendGAEvent } from '@next/third-parties/google';
 
 import { 
   Phone, MessageCircle, MapPin, Calendar, Building2, ShoppingBag, Waves,
@@ -122,7 +121,7 @@ const ptComponents = {
 };
 
 // --- 3. SUB-COMPONENTS ---
-const CTABox = ({ isArabic, inquiries, whatsappLink, handleShare, copied, projectName, onContactClick }) => (
+const CTABox = ({ isArabic, inquiries, whatsappLink, handleShare, copied, projectName }) => (
   <div className="bg-white border border-gray-100 p-5 rounded-2xl sticky top-28 shadow-lg h-fit z-30 transition-shadow duration-300 hover:shadow-xl w-full mx-auto text-start">
       <div className="mb-4 text-start">
           <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-1">{isArabic ? 'مهتم بالمشروع؟' : 'Interested?'}</p>
@@ -130,13 +129,13 @@ const CTABox = ({ isArabic, inquiries, whatsappLink, handleShare, copied, projec
       </div>
       <div className="space-y-2.5 w-full">
           <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`} 
-             onClick={() => onContactClick?.('phone')}
+             data-ga-location="project_sidebar"
              aria-label={`Call us about ${projectName}`}
              className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#C02026] transition-all group shadow-sm text-xs md:text-sm border border-slate-800">
               <Phone size={16} /> {isArabic ? 'اتصل مباشر' : 'Call Now'}
           </a>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer" 
-             onClick={() => onContactClick?.('whatsapp')}
+             data-ga-location="project_sidebar"
              aria-label={`WhatsApp us about ${projectName}`}
              className="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#128c7e] transition-all shadow-sm text-xs md:text-sm">
               <MessageCircle size={18} /> {isArabic ? 'واتساب' : 'WhatsApp'}
@@ -206,17 +205,6 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
   const [inquiries, setInquiries] = useState(0);
   const [copied, setCopied] = useState(false); 
 
-  const trackLead = (method) => {
-    sendGAEvent('event', 'generate_lead', {
-      category: 'Lead Generation',
-      action: method === 'whatsapp' ? 'WhatsApp Click' : 'Phone Call Click',
-      label: officialName,
-      project_id: data?._id,
-      language: lang,
-      value: data?.price || 0,
-      currency: 'EGP'
-    });
-  };
 
   useEffect(() => { 
     setInquiries(15 + Math.floor(Math.random() * 10));
@@ -285,7 +273,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
   ];
 
   return (
-    <main className={`font-sans text-slate-900 bg-white selection:bg-red-50 ${isArabic ? 'font-almarai' : 'font-jakarta'}`} dir={isArabic ? 'rtl' : 'ltr'} e itemType="https://schema.org/RealEstateListing">
+    <main data-ga-project={officialName} data-ga-developer={txt(data.developer?.nameAr, data.developer?.nameEn) || undefined} className={`font-sans text-slate-900 bg-white selection:bg-red-50 ${isArabic ? 'font-almarai' : 'font-jakarta'}`} dir={isArabic ? 'rtl' : 'ltr'} e itemType="https://schema.org/RealEstateListing">
       
       {/* Hero Section */}
       <section className="relative h-[75vh] w-full bg-slate-900 overflow-hidden group">
@@ -643,7 +631,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
         <aside className="lg:col-span-3 space-y-8 hidden lg:block h-full">
             <div className="sticky top-32 space-y-8">
                 <CTABox 
-                  isArabic={isArabic} inquiries={inquiries} whatsappLink={whatsappLink} handleShare={handleShare} copied={copied} projectName={officialName} onContactClick={trackLead}
+                  isArabic={isArabic} inquiries={inquiries} whatsappLink={whatsappLink} handleShare={handleShare} copied={copied} projectName={officialName}
                 />
                 <div className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 flex items-center gap-5 group hover:bg-white hover:shadow-xl transition-all">
                    <div className="w-16 h-16 bg-white rounded-3xl flex items-center justify-center text-[#C02026] shadow-xl group-hover:bg-[#C02026] group-hover:text-white transition-all"><ShieldCheck size={32} /></div>
@@ -731,13 +719,13 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
 
       <nav className="lg:hidden fixed bottom-6 left-4 right-4 z-[110] flex gap-3 h-16 animate-in slide-in-from-bottom-12 duration-1000">
           <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`} 
-             onClick={() => trackLead('phone')}
+             data-ga-location="project_sticky_bar"
              className="w-20 bg-slate-950 text-white rounded-[1.5rem] flex flex-col items-center justify-center border border-white/5 shadow-2xl active:scale-90 transition-all group">
             <Phone size={20} className="text-[#C02026] mb-1 group-hover:animate-bounce" /> 
             <span className="text-[9px] font-black uppercase tracking-tighter leading-none">{isArabic ? 'اتصل' : 'Call'}</span>
           </a>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer" 
-             onClick={() => trackLead('whatsapp')}
+             data-ga-location="project_sticky_bar"
              className="flex-1 bg-[#25D366] text-white rounded-[1.5rem] flex items-center justify-center gap-3 font-black shadow-2xl active:scale-95 transition-all text-sm border-b-4 border-black/10">
             <MessageCircle size={24} /> <span className="uppercase tracking-widest">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
           </a>
