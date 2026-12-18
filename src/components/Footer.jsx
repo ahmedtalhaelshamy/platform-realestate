@@ -165,7 +165,7 @@ export default async function Footer({ lang }) {
                 </div>
               </a>
 
-              <a href={`https://wa.me/${data.whatsapp}`} target="_blank" rel="noopener noreferrer" 
+              <a href={`https://wa.me/${data.whatsapp}`} data-ga-location="footer" target="_blank" rel="noopener noreferrer" 
                  className="flex items-center gap-4 group p-2 -m-2">
                 <div className="w-11 h-11 rounded-xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-center shrink-0 text-[#25D366] group-hover:bg-[#25D366] group-hover:text-white transition-all shadow-xl">
                   <MessageCircle size={22} aria-hidden="true" />

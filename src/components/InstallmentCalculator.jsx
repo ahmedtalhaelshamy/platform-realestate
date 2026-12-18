@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { MessageCircle, Calculator, Wallet, Calendar, Coins, ArrowRight } from 'lucide-react';
 import { CONTACT_INFO } from '@/components/constants/contact';
+import { trackEvent, getPageContext } from '@/lib/analytics';
 
 /**
  * 📈 Premium Real Estate Calculator 2026
@@ -52,6 +53,8 @@ export default function InstallmentCalculator({
       ? `*خطة سداد مخصصة من بلاتفورم*%0A%0A🏗️ المشروع: *${projectName}*%0A💰 السعر: ${formatCurrency(price)}%0A💵 المقدم: ${downPaymentPercent}% (${formatCurrency(calculation.downValue)})%0A🗓️ سنوات التقسيط: ${years}%0A📉 القسط الشهري: *${formatCurrency(calculation.monthly)}*`
       : `*Custom Payment Plan*%0A%0A🏗️ Project: *${projectName}*%0A💰 Price: ${formatCurrency(price)}%0A💵 Down: ${downPaymentPercent}% (${formatCurrency(calculation.downValue)})%0A🗓️ Period: ${years} Years%0A📉 Monthly: *${formatCurrency(calculation.monthly)}*`;
     
+    const ctx = getPageContext();
+    trackEvent('whatsapp_click', { form_location: 'installment_calculator', project_name: projectName, page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
     window.open(`https://wa.me/${cleanedPhone}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }, [isAr, projectName, price, downPaymentPercent, years, calculation]);
 

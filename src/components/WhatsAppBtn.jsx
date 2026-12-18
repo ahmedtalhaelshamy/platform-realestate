@@ -32,6 +32,7 @@ export default function WhatsAppBtn({ lang, phoneNumber }) {
   return (
     <a 
       href={whatsappUrl} 
+      data-ga-location="floating_button"
       target="_blank"
       rel="noopener noreferrer"
       // ✅ تم ضبط التموضع المنطقي ليعمل في الجهتين بذكاء
