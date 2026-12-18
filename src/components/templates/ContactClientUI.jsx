@@ -64,6 +64,11 @@ export default function ContactClientUI({ settings, isAr }) {
     e.preventDefault();
     setFormStatus('submitting');
 
+    // valid submit (required fields passed): fire immediately, not after the timer/window.open.
+    // no personal data (name/phone/message) is ever sent to GA
+    const ctx = getPageContext();
+    trackEvent('generate_lead', { lead_method: 'contact_form', form_location: 'contact_page', page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
+
     const timeLabels = {
       morning: isAr ? 'صباحاً' : 'Morning',
       evening: isAr ? 'مساءً' : 'Evening',
@@ -80,9 +85,6 @@ export default function ContactClientUI({ settings, isAr }) {
     setTimeout(() => {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       setFormStatus('success');
-      // no personal data (name/phone/message) is ever sent to GA
-      const ctx = getPageContext();
-      trackEvent('generate_lead', { lead_method: 'contact_form', form_location: 'contact_page', page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
       setTimeout(() => {
         setFormStatus('idle');
         setFormData({ name: '', phone: '', message: '' }); 
