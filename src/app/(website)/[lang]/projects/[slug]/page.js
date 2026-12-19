@@ -113,7 +113,7 @@ const getProject = cache(async (slug, lang) => {
     "locationData": location->{ nameAr, nameEn, "slug": slug.current },
     "developer": developer->{ nameAr, nameEn, "slug": slug.current, logo, descriptionAr, descriptionEn, _id },
     "developerId": developer._ref, "districtId": district._ref, "locationId": location._ref,
-    "author": author->{ name, image, jobTitle },
+    "author": author->{ name, nameEn, image, jobTitle },
     "relatedPosts": *[_type == "post" && language == $lang && references(^._id)] | order(_createdAt desc)[0...3] {
       title, "slug": slug.current, mainImage, overview, _createdAt
     }
