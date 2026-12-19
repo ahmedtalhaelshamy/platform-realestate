@@ -14,6 +14,12 @@ export default defineType({
       validation: Rule => Rule.required()
     }),
     defineField({
+      name: 'nameEn',
+      title: 'الاسم بالإنجليزية (Name in English)',
+      type: 'string',
+      description: 'Optional. Shown on English project pages. If empty, the Arabic name is used.',
+    }),
+    defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',

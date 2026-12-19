@@ -197,6 +197,7 @@ const ContentSection = ({ title, image, content, children, altBg = false, id, it
 // --- 4. MAIN COMPONENT ---
 export default function ProjectClientUI({ data, lang, breadcrumbItems, similarProjects = [], relatedPosts = [] }) {
   const isArabic = lang === 'ar';
+  const authorName = isArabic ? data.author?.name : (data.author?.nameEn || data.author?.name);
   // المميزات والعيوب: الإنجليزي في صفحات en لو موجود، وإلا العربي زي ما كان
   const pickList = (en, ar) => (!isArabic && Array.isArray(en) && en.length ? en : (Array.isArray(ar) && ar.length ? ar : null));
   const pros = pickList(data?.prosEn, data?.prosAr);
@@ -613,13 +614,13 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                               src={urlFor(data.author.image).url()} 
                               fill 
                               className="object-cover" 
-                              alt={data.author.name || "Author"} 
+                              alt={authorName || "Author"} 
                               sizes="64px" 
                             /> 
                             </div> : <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center"><User className="text-slate-300"/></div>}
                           <div>
                             <div className="text-[10px] text-[#C02026] uppercase font-black tracking-widest mb-1">{isArabic ? 'تحليل بواسطة' : 'Analyzed By'}</div>
-                            <h3 className="text-lg font-black text-slate-950 italic uppercase tracking-tighter leading-none">{data.author.name}</h3>
+                            <h3 className="text-lg font-black text-slate-950 italic uppercase tracking-tighter leading-none">{authorName}</h3>
                             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">{data.author.jobTitle}</p>
                           </div>
                       </div>
