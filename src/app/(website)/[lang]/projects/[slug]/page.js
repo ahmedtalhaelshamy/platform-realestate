@@ -147,6 +147,7 @@ export async function generateMetadata({ params }) {
   const cleanTitle = getSafeText(isAr ? (seo?.metaTitleAr || data.titleAr) : (seo?.metaTitleEn || data.titleEn));
   const cleanDesc = getSafeText(isAr ? seo?.metaDescAr : seo?.metaDescEn);
   const currentPath = `${BASE_URL}/${lang}/projects/${slug}/`;
+  const ogImageUrl = getSafeImageUrl(seo?.ogImage || data.mainImage, await getDefaultOgImage());
 
   return {
     title: { absolute: cleanTitle },
@@ -155,7 +156,8 @@ export async function generateMetadata({ params }) {
     // المشروع اللي عليه noIndex في Sanity (وبالتالي مش في sitemap) الصفحة نفسها تقول لجوجل ميفهرسهاش
     ...(seo?.noIndex === true ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: currentPath, languages: { 'ar': `${BASE_URL}/ar/projects/${slug}/`, 'en': `${BASE_URL}/en/projects/${slug}/`, 'x-default': `${BASE_URL}/ar/projects/${slug}/` } },
-    openGraph: { title: cleanTitle, description: cleanDesc, url: currentPath, images: [{ url: getSafeImageUrl(seo?.ogImage || data.mainImage, await getDefaultOgImage()), width: 1200, height: 630 }], locale: isAr ? 'ar_EG' : 'en_US', type: 'article' },
+    openGraph: { title: cleanTitle, description: cleanDesc, url: currentPath, images: [{ url: ogImageUrl, width: 1200, height: 630 }], locale: isAr ? 'ar_EG' : 'en_US', type: 'article' },
+    twitter: { card: 'summary_large_image', title: cleanTitle, description: cleanDesc.substring(0, 160), images: [ogImageUrl] },
   };
 }
 
