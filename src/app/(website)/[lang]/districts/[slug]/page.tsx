@@ -67,12 +67,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     : await getDefaultOgImage();
 
   const currentPath = `${BASE_URL}/${lang}/districts/${slug}/`;
+  const metaDescription = description.substring(0, 160) || (isAr
+    ? `استكشف أفضل العقارات والمشاريع في ${name}. مقارنة أسعار وأنظمة سداد.`
+    : `Explore top projects in ${name}. Compare prices and plans.`);
 
   return {
     title: { absolute: title },
-    description: description.substring(0, 160) || (isAr 
-      ? `استكشف أفضل العقارات والمشاريع في ${name}. مقارنة أسعار وأنظمة سداد.` 
-      : `Explore top projects in ${name}. Compare prices and plans.`),
+    description: metaDescription,
     alternates: {
       canonical: currentPath,
       languages: {
@@ -88,7 +89,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: [{ url: ogImage, width: 1200, height: 630 }],
       locale: isAr ? 'ar_EG' : 'en_US',
       type: 'website',
-    }
+    },
+    twitter: { card: 'summary_large_image', title, description: metaDescription, images: [ogImage] },
   };
 }
 

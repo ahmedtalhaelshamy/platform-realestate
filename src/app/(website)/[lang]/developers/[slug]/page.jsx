@@ -62,20 +62,68 @@ export async function generateStaticParams() {
   }
 }
 
+// Fit text into maxLen characters at a word boundary (no ellipsis).
+const fitText = (text, maxLen) => {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= maxLen) return t;
+  return t.slice(0, maxLen + 1).replace(/\s+\S*$/, '').replace(/[\s,;:\-–]+$/, '');
+};
+
+// English title fallback when seoTitleEn is empty. The year is computed at render time
+// (the page is ISR, so it refreshes); it is never hardcoded. Longer name -> shorter variant.
+const buildEnDeveloperTitle = (devName, year) => {
+  const name = devName.replace(/\s+/g, ' ').trim();
+  const options = [
+    `${name} – Projects, Prices & Payment Plans ${year} | Platform`,
+    `${name} – Projects & Prices ${year} | Platform`,
+    `${name} Projects & Prices ${year}`,
+  ];
+  return options.find((t) => t.length <= 60) || name;
+};
+
+// English description fallback when seoDescEn is empty. No project count and no year: the count is
+// only what is listed on this site, not the developer's real portfolio. Max 155 chars, cut at a word boundary.
+const buildEnDeveloperDescription = (data, devName) => {
+  const clean = (v) => getSafeText(v).replace(/\s+/g, ' ').trim();
+  const name = clean(devName);
+  const names = (data.topProjects || []).map((p) => clean(p.titleEn)).filter(Boolean);
+  const tail = 'Compare prices and payment plans.';
+  const candidates = [];
+  if (names.length === 1) {
+    candidates.push(`${name} – real estate developer of ${names[0]} in Egypt. ${tail}`);
+    candidates.push(`${name} – real estate developer of ${names[0]} in Egypt.`);
+  } else if (names.length > 1) {
+    for (let k = names.length; k >= 2; k--) {
+      const list = `${names.slice(0, k - 1).join(', ')} and ${names[k - 1]}`;
+      candidates.push(`${name} real estate projects in Egypt, including ${list}. ${tail}`);
+    }
+    candidates.push(`${name} real estate projects in Egypt, including ${names[0]}. ${tail}`);
+  }
+  candidates.push(`${name} – real estate developer in Egypt. ${tail}`);
+  candidates.push(`${name} – real estate developer in Egypt.`);
+  return candidates.find((c) => c.length <= 155) || fitText(candidates[candidates.length - 1], 155);
+};
+
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
   const isAr = lang === 'ar';
   
   const data = await client.fetch(
-    `*[_type == "developer" && slug.current == $slug && !(_id in path("drafts.**"))][0]{nameAr, nameEn, seoTitleAr, seoTitleEn, seoDescAr, seoDescEn, logo}`, 
+    `*[_type == "developer" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
+      nameAr, nameEn, seoTitleAr, seoTitleEn, seoDescAr, seoDescEn, logo,
+      "topProjects": *[_type == "project" && references(^._id) && !(_id in path("drafts.**"))] | order(isNewLaunch desc)[0...3]{ titleEn }
+    }`,
     { slug }
   );
   
   if (!data) return { title: { absolute: isAr ? 'المطور غير موجود' : 'Titan Not Found' } };
   
+  const year = new Date().getFullYear();
   const devName = getSafeText(isAr ? data.nameAr : data.nameEn);
-  const title = getSafeText(isAr ? (data.seoTitleAr || devName) : (data.seoTitleEn || devName));
-  const description = getSafeText(isAr ? data.seoDescAr : data.seoDescEn);
+  const title = getSafeText(isAr ? (data.seoTitleAr || devName) : (data.seoTitleEn || buildEnDeveloperTitle(devName, year)));
+  const description = isAr
+    ? getSafeText(data.seoDescAr)
+    : (getSafeText(data.seoDescEn) || buildEnDeveloperDescription(data, devName));
   const ogImage = hasImage(data.logo) ? urlFor(data.logo).url() : await getDefaultOgImage();
 
   return { 
@@ -97,7 +145,8 @@ export async function generateMetadata({ params }) {
         images: [{ url: ogImage }],
         locale: isAr ? 'ar_EG' : 'en_US',
         type: 'profile',
-    }
+    },
+    twitter: { card: 'summary_large_image', title, description: description.substring(0, 160), images: [ogImage] },
   };
 }
 
