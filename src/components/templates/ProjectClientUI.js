@@ -370,7 +370,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             <div className="mb-10 text-start">
               <h2 className="text-3xl md:text-5xl font-black text-slate-900 italic tracking-tighter uppercase leading-none">{isArabic ? 'معرض الصور' : 'Visual Gallery'}</h2>
             </div>
-            <ProjectGallery images={filterImages(data.gallery)} projectName={officialName} />
+            <ProjectGallery images={filterImages(data.gallery)} projectName={officialName} lang={lang} />
         </section>
       )}
 

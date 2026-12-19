@@ -335,7 +335,7 @@ export default async function DeveloperDetailPage({ params }) {
               <article className="bg-white border border-slate-50 rounded-[4rem] p-10 md:p-20 shadow-premium relative overflow-hidden text-start">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#C02026]/5 rounded-full blur-3xl -mr-32 -mt-32" />
                 <h2 className="text-3xl md:text-5xl font-black text-slate-950 mb-12 italic uppercase tracking-tighter leading-none">
-                  {getSafeText(developer.reviewTitle) || (isAr ? `حول شركة ${devName}` : `About ${devName}`)}
+                  {isAr ? (getSafeText(developer.reviewTitle) || `حول شركة ${devName}`) : `About ${devName}`}
                 </h2>
                 <div className="prose prose-xl prose-slate max-w-none">
                   <PortableText value={isAr ? developer.descriptionAr : developer.descriptionEn} components={devPortableTextComponents} />

@@ -165,7 +165,7 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
         <div className="flex items-start gap-2 text-slate-500 text-[11px] font-bold mb-6 mt-2">
           <MapPin size={14} className="text-[#C02026] shrink-0 mt-0.5" />
           <span className="line-clamp-1 italic">
-            {districtName}{locationName ? `، ${locationName}` : ''}
+            {districtName}{locationName ? `${isAr ? '،' : ','} ${locationName}` : ''}
           </span>
         </div>
 
