@@ -117,6 +117,18 @@ body.gallery-open {
   100% { transform: translateX(100%); }
 }
 
+/* Hero zoom: starts after the first paint (3s delay) so the LCP image is fully visible on the first frame */
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+.animate-hero-zoom {
+  animation: hero-zoom 30s linear 3s infinite alternate backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-zoom { animation: none; }
+}
+
 /* كلاسات جاهزة للاستخدام */
 .animate-slow-zoom {
   animation: slow-zoom 20s infinite alternate linear;

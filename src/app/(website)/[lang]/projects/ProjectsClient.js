@@ -86,7 +86,7 @@ export default function ProjectsClient({ initialProjects = [], lang }) {
                 className="w-full bg-white border-[4px] border-transparent rounded-[2.5rem] py-7 px-20 text-xl font-black focus:border-[#C02026] outline-none transition-all shadow-[0_40px_80px_-15px_rgba(0,0,0,0.4)] text-slate-900 placeholder:text-slate-200 italic"
               />
               {searchQuery && (
-                <button 
+                <button aria-label={isAr ? "مسح البحث" : "Clear search"} 
                   onClick={() => setSearchQuery("")} 
                   className={`absolute ${isAr ? 'left-8' : 'right-8'} top-1/2 -translate-y-1/2 bg-slate-100 p-2 rounded-full text-slate-500 hover:bg-[#C02026] hover:text-white transition-all`}
                 >

@@ -191,7 +191,7 @@ export default async function BlogPage({ params }) {
                     
                     {/* Floating Actions */}
                     <div className="absolute bottom-6 inset-x-8 flex justify-between items-center z-30 translate-y-6 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-700">
-                        <a 
+                        <a aria-label={isAr ? "تواصل عبر واتساب" : "Contact us on WhatsApp"} 
                           href={whatsappLink} 
                           target="_blank" rel="noopener noreferrer"
                           className="w-12 h-12 bg-[#25D366] text-white rounded-2xl flex items-center justify-center shadow-2xl hover:scale-110 transition-transform active:scale-95"

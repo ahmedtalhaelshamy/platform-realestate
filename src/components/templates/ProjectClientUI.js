@@ -130,19 +130,19 @@ const CTABox = ({ isArabic, inquiries, whatsappLink, handleShare, copied, projec
       <div className="space-y-2.5 w-full">
           <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`} 
              data-ga-location="project_sidebar"
-             aria-label={`Call us about ${projectName}`}
+             aria-label={isArabic ? `اتصل بنا بخصوص ${projectName}` : `Call us about ${projectName}`}
              className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#C02026] transition-all group shadow-sm text-xs md:text-sm border border-slate-800">
               <Phone size={16} /> {isArabic ? 'اتصل مباشر' : 'Call Now'}
           </a>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer" 
              data-ga-location="project_sidebar"
-             aria-label={`WhatsApp us about ${projectName}`}
+             aria-label={isArabic ? `تواصل عبر واتساب بخصوص ${projectName}` : `WhatsApp us about ${projectName}`}
              className="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#128c7e] transition-all shadow-sm text-xs md:text-sm">
               <MessageCircle size={18} /> {isArabic ? 'واتساب' : 'WhatsApp'}
           </a>
 
           <button onClick={handleShare} 
-                  aria-label={`Share ${projectName}`}
+                  aria-label={isArabic ? `مشاركة ${projectName}` : `Share ${projectName}`}
                   className="w-full bg-slate-50 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-100 transition-all shadow-sm text-xs md:text-sm border border-slate-200 block"
                   style={{ textAlign: 'left', direction: 'ltr', paddingLeft: '15px', display: 'block' }}>
               <div style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '10px' }}>
@@ -284,12 +284,12 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             alt={officialName} 
             fill 
             sizes="100vw"
-            className="object-cover opacity-60 scale-105 animate-slow-zoom" 
+            className="object-cover scale-105 animate-hero-zoom" 
             priority 
             fetchPriority="high"
-            
           />
         )}
+        {hasImage(data.mainImage) && <div className="absolute inset-0 bg-slate-900/40" aria-hidden="true" />}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent" />
         
         <button 
@@ -730,7 +730,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
              className="flex-1 bg-[#25D366] text-white rounded-[1.5rem] flex items-center justify-center gap-3 font-black shadow-2xl active:scale-95 transition-all text-sm border-b-4 border-black/10">
             <MessageCircle size={24} /> <span className="uppercase tracking-widest">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
           </a>
-          <button onClick={handleShare} className="w-16 bg-white text-slate-950 rounded-[1.5rem] flex items-center justify-center border border-slate-100 shadow-2xl active:scale-90 transition-all">
+          <button aria-label={isArabic ? "مشاركة المشروع" : "Share project"} onClick={handleShare} className="w-16 bg-white text-slate-950 rounded-[1.5rem] flex items-center justify-center border border-slate-100 shadow-2xl active:scale-90 transition-all">
             {copied ? <Check size={24} className="text-green-600"/> : <Share2 size={24} />}
           </button>
       </nav>

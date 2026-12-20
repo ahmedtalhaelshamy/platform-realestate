@@ -205,12 +205,14 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
           alt={distName} 
           fill 
           sizes="100vw"
-          className="object-cover opacity-50 scale-105 animate-slow-zoom will-change-transform" 
+          className="object-cover scale-105 animate-hero-zoom" 
           priority 
+          fetchPriority="high"
         />
         ) : (
           <div className="absolute inset-0 bg-brand-dark" />
         )}
+        {hasImage(district.image) && <div className="absolute inset-0 bg-brand-dark/50" aria-hidden="true" />}
         <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-dark/20 to-brand-dark/60 z-10" />
         
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-6 text-center z-20 max-w-7xl mx-auto">

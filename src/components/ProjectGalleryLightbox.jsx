@@ -27,7 +27,7 @@ export default function ProjectGalleryLightbox({ index, setIndex, images, projec
                   </div>
                   <span className="text-white/60 text-xs font-black uppercase tracking-widest hidden md:block">{projectName}</span>
               </div>
-              <button 
+              <button aria-label={isArabic ? "إغلاق المعرض" : "Close gallery"} 
                 onClick={() => setIndex(null)} 
                 className="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center hover:bg-brand-red hover:text-white transition-all duration-300 shadow-2xl active:scale-90 outline-none"
               >
@@ -61,7 +61,7 @@ export default function ProjectGalleryLightbox({ index, setIndex, images, projec
             </motion.div>
 
             <div className="absolute inset-x-0 bottom-12 flex justify-center items-center gap-12 z-[100]">
-              <button 
+              <button aria-label={isArabic ? "الصورة التالية" : "Previous image"} 
                 onClick={isArabic ? next : prev} 
                 className="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hidden md:flex hover:bg-brand-red transition-all duration-300 shadow-xl outline-none"
               >
@@ -77,7 +77,7 @@ export default function ProjectGalleryLightbox({ index, setIndex, images, projec
                   />
               </div>
 
-              <button 
+              <button aria-label={isArabic ? "الصورة السابقة" : "Next image"} 
                 onClick={isArabic ? prev : next} 
                 className="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center text-white hidden md:flex hover:bg-brand-red transition-all duration-300 shadow-xl outline-none"
               >

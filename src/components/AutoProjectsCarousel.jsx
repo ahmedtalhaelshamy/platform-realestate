@@ -229,7 +229,7 @@ const CarouselProjectCard = ({ project, lang, isPriority }) => {
               <span className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">{isArabic ? 'يبدأ من' : 'Starts From'}</span>
             </div>
             ) : <span />}
-            <Link 
+            <Link aria-label={isArabic ? `عرض تفاصيل ${getSafeText(project?.titleAr)}` : `View ${getSafeText(project?.titleEn)} details`} 
               href={projectUrl} 
               className="bg-white/10 hover:bg-brand-red text-white w-10 h-10 rounded-xl transition-all flex items-center justify-center group/arrow outline-none"
             >
