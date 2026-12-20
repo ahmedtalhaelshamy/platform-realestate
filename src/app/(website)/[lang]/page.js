@@ -164,9 +164,10 @@ export default async function HomePage({ params }) {
                 fetchPriority="high" 
                 fill
                 sizes="100vw"
-                className="object-cover animate-slow-zoom opacity-60 will-change-transform" 
+                className="object-cover animate-hero-zoom" 
               />
             )}
+            {hasImage(settings?.heroImage) && <div className="absolute inset-0 bg-[#050505]/40" aria-hidden="true" />}
             <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-black/60 z-10" aria-hidden="true" />
           </div>
 

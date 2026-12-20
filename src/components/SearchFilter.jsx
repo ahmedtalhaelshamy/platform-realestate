@@ -96,7 +96,7 @@ export default function SearchBar({ lang }) {
         />
 
         {query && (
-          <button type="button" onClick={() => setQuery('')} className="p-3 text-slate-400 hover:text-red-500 transition-colors">
+          <button aria-label={isAr ? "مسح البحث" : "Clear search"} type="button" onClick={() => setQuery('')} className="p-3 text-slate-400 hover:text-red-500 transition-colors">
             <X size={22} />
           </button>
         )}

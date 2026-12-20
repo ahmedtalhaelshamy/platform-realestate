@@ -106,7 +106,7 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
             src={hasImage(project.mainImage) ? urlFor(project.mainImage).url() : "/placeholder.jpg"}
             alt={projectName}
             fill
-            sizes="(max-width: 640px) 100vw, 400px"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
             className="object-cover transition-transform duration-[10s] group-hover:scale-110 will-change-transform"
             priority={isPriority}
           />
@@ -123,13 +123,13 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
           </div>
           
           <div className="flex flex-col gap-2 pointer-events-auto">
-            <button 
+            <button aria-label={mounted && isInCompare ? (isAr ? "إزالة من المقارنة" : "Remove from comparison") : (isAr ? "إضافة للمقارنة" : "Add to comparison")} 
               onClick={toggleCompare} 
               className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all shadow-xl backdrop-blur-md border ${isInCompare ? 'bg-[#C02026] text-white border-[#C02026]' : 'bg-white/90 text-slate-800 border-white/20 hover:bg-[#C02026] hover:text-white'}`}
             >
               {mounted && isInCompare ? <Check size={20} /> : <GitCompare size={20} />}
             </button>
-            <button 
+            <button aria-label={isAr ? "مشاركة المشروع" : "Share project"} 
               onClick={handleShare} 
               className="w-11 h-11 rounded-2xl flex items-center justify-center bg-white/90 backdrop-blur-md text-slate-800 border border-white/20 shadow-xl hover:bg-slate-950 hover:text-white transition-all"
             >
@@ -198,7 +198,7 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
           <span className="text-[10px] font-black uppercase tracking-widest">{isAr ? 'اتصل الآن' : 'Call Now'}</span>
         </a>
         
-        <a 
+        <a aria-label={isAr ? "تواصل عبر واتساب بخصوص المشروع" : "Contact us on WhatsApp about this project"} 
           href={whatsappLink} 
           target="_blank" rel="noopener noreferrer" 
           className="w-14 h-14 rounded-2xl bg-[#25D366] text-white flex items-center justify-center hover:bg-[#20bd5a] shadow-xl transition-all active:scale-95"
@@ -206,7 +206,7 @@ export default function ProjectCard({ data: project, lang, isPriority = false })
           <MessageCircle size={24} fill="currentColor" />
         </a>
 
-        <Link 
+        <Link aria-label={isAr ? `عرض تفاصيل ${projectName}` : `View ${projectName} details`} 
           href={projectUrl} 
           className="w-14 h-14 rounded-2xl bg-slate-50 text-slate-700 flex items-center justify-center border border-slate-200 hover:bg-slate-950 hover:text-white transition-all shadow-sm group/arrow"
         >
