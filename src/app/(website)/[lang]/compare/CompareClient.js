@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { finishingTypeLabelAr, deliveryDateLabelAr } from '@/lib/projectLabels';
 import { 
   X, Building2, Wallet, GitCompare, 
   CheckCircle2, Paintbrush, Home, Ruler, 
@@ -202,8 +203,8 @@ export default function CompareClient({ lang }) {
                 <CompareRow icon={<Ruler className="w-5 h-5"/>} label={isAr ? 'المساحة' : 'Space'} projects={projects} field="minArea" suffix={isAr ? ' م²' : ' m²'} isAr={isAr} />
                 <CompareRow icon={<CheckCircle2 className="w-5 h-5"/>} label={isAr ? 'المقدم' : 'Downpay'} projects={projects} field="downPayment" suffix="%" isAr={isAr} />
                 <CompareRow icon={<GitCompare className="w-5 h-5"/>} label={isAr ? 'التقسيط' : 'Plan'} projects={projects} field="installments" suffix={isAr ? ' سنوات' : ' Years'} isAr={isAr} />
-                <CompareRow icon={<Home className="w-5 h-5"/>} label={isAr ? 'الاستلام' : 'Delivery'} projects={projects} field="deliveryDate" isAr={isAr} />
-                <CompareRow icon={<Paintbrush className="w-5 h-5"/>} label={isAr ? 'التشطيب' : 'Finish'} projects={projects} field="finishingType" isAr={isAr} />
+                <CompareRow icon={<Home className="w-5 h-5"/>} label={isAr ? 'الاستلام' : 'Delivery'} projects={projects} field="deliveryDate" displayAr={deliveryDateLabelAr} isAr={isAr} />
+                <CompareRow icon={<Paintbrush className="w-5 h-5"/>} label={isAr ? 'التشطيب' : 'Finish'} projects={projects} field="finishingType" displayAr={finishingTypeLabelAr} isAr={isAr} />
                 <CompareRow icon={<Star className="w-5 h-5 text-amber-500 fill-amber-500" />} label={isAr ? 'التقييم' : 'Rating'} projects={projects} field="editorRating" suffix="/10" isScore isAr={isAr} />
 
                 <tr className="bg-slate-50/50">
@@ -240,7 +241,7 @@ export default function CompareClient({ lang }) {
 }
 
 // ✅ مكون الصف الذكي
-function CompareRow({ icon, label, projects, field, formatCurrency, suffix = "", isPrice, isBold, isScore, isAr }) {
+function CompareRow({ icon, label, projects, field, formatCurrency, suffix = "", isPrice, isBold, isScore, isAr, displayAr }) {
   const getValue = (obj, path) => {
     if (!obj || !path) return null;
     return path.split('.').reduce((acc, part) => acc && acc[part], obj);
@@ -279,7 +280,7 @@ function CompareRow({ icon, label, projects, field, formatCurrency, suffix = "",
       {/* خلايا البيانات تم تثبيت عرضها لضمان التمرير السلس */}
       {projects.map(p => {
         const val = getValue(p, field);
-        const cleanVal = getSafeText(val);
+        const cleanVal = isAr && displayAr ? displayAr(getSafeText(val)) : getSafeText(val);
         return (
           <td key={p._id} className="p-4 md:p-10 w-[280px] min-w-[280px] md:w-[480px] md:min-w-[480px] align-middle text-center md:text-start transition-colors">
              {isPrice ? (

@@ -12,6 +12,7 @@ import dynamic from 'next/dynamic';
 const AutoProjectCarousel = dynamic(() => import('../AutoProjectsCarousel'));
 import Breadcrumbs from '../Breadcrumbs'; 
 import WhenNearView from '../WhenNearView';
+import { finishingTypeLabelAr, deliveryDateLabelAr } from '@/lib/projectLabels';
 const ProjectGallery = dynamic(() => import('../ProjectGallery')); 
 // الحاسبة تحت الـ Hero: chunk منفصل (SSR شغال فالـ HTML زي ما هو)
 const InstallmentCalculator = dynamic(() => import('@/components/InstallmentCalculator'));
@@ -268,8 +269,8 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
     { l: isArabic ?'المساحات من':'Areas From', v: data.minArea ? `${data.minArea} m²` : '-', i: Maximize, p: "floorSize" }, 
     { l: isArabic ?'المقدم':'Down Payment', v: data.downPayment ? `${data.downPayment}%` : '-', i: Percent },
     { l: isArabic ?'التقسيط':'Installments', v: data.installments ? `${data.installments} ${isArabic ?'سنوات':'Yrs'}` : '-', i: CreditCard },
-    { l: isArabic ?'التشطيب':'Finishing', v: txt(data.finishingTypeAr || data.finishingType, data.finishingTypeEn || data.finishingType) || '-', i: PaintBucket },
-    { l: isArabic ?'الاستلام':'Delivery', v: txt(data.deliveryDateAr || data.deliveryDate, data.deliveryDateEn || data.deliveryDate) || '-', i: Calendar },
+    { l: isArabic ?'التشطيب':'Finishing', v: txt(data.finishingTypeAr || finishingTypeLabelAr(data.finishingType), data.finishingTypeEn || data.finishingType) || '-', i: PaintBucket },
+    { l: isArabic ?'الاستلام':'Delivery', v: txt(data.deliveryDateAr || deliveryDateLabelAr(data.deliveryDate), data.deliveryDateEn || data.deliveryDate) || '-', i: Calendar },
     { l: isArabic ?'سعر يبدأ من':'Prices From', v: data.price ? `${formatNum(data.price)} EGP` : (isArabic ?'اتصل بنا':'Call'), i: Star, c: 'text-[#C02026]', p: "price" }
   ];
 
