@@ -20,6 +20,13 @@ html {
   --color-brand-red: var(--brand-red);
   --font-cairo: var(--font-cairo);
   --font-jakarta: var(--font-jakarta);
+  /* ألوان وظل من tailwind.config.mjs (Tailwind 4 مش بيقرأ الملف ده): بدونهم bg-brand-dark وtext-brand-dark وbg-brand-gray-* وshadow-premium مبتتولدش */
+  --color-brand-dark: #1A1A1A;
+  --color-brand-gray-50: #F8FAFC;
+  --color-brand-gray-100: #F1F5F9;
+  --color-brand-gray-400: #94A3B8;
+  --color-brand-gray-900: #0F172A;
+  --shadow-premium: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
 }
 
 /* إلغاء الوضع الليلي القسري إذا كنت تريد الموقع أبيض دائماً كما في العقارات */
