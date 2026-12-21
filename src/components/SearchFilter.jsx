@@ -24,12 +24,16 @@ export default function SearchBar({ lang }) {
   const router = useRouter();
   const isAr = lang === 'ar';
   const dropdownRef = useRef(null);
+  const noticeRef = useRef(null);
 
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   // الطلب الأول بيتم عند أول تركيز على خانة البحث، والبحث نفسه على السيرفر (مخزّن) مش من Sanity في المتصفح
   const [activated, setActivated] = useState(false);
-  const { data: results, loading } = useServerSearch(query, activated);
+  const { data: results, loading, settledQuery } = useServerSearch(query, activated);
+  // لما ندوس بحث/Enter ومفيش أي نتيجة: نعرض رسالة "مفيش نتائج" بدل ما نفتح قائمة مش مفلترة
+  const [noMatchFor, setNoMatchFor] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   // تتبع الكلمات البحثية في GA4
   const trackSearch = (searchTerm) => {
@@ -67,23 +71,47 @@ export default function SearchBar({ lang }) {
     districts: data.districts.slice(0, 3),
   }), [data]);
 
+  const q = query.trim();
+  const hasMatches = suggestions.projects.length + suggestions.developers.length + suggestions.districts.length > 0;
+  const noResults = q.length > 0 && ((settledQuery === q && !loading && !hasMatches) || noMatchFor === q);
+  // على الموبايل (خصوصًا الرئيسية) القائمة بتبقى تحت الشاشة: نطلّع رسالة "مفيش نتائج" في المتناول
+  useEffect(() => {
+    if (noResults && isFocused) noticeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [noResults, isFocused]);
   const showDropdown = isFocused && (query.length > 0 || data.projects.length > 0);
+
+  // بحث/Enter: نروح لأعلى اقتراح (مشروع ثم منطقة ثم مطور). لو مفيش نتيجة نفضل في الصفحة ونعرض الرسالة.
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!q || submitting) return;
+    trackSearch(q);
+    setSubmitting(true);
+    try {
+      let found = settledQuery === q ? results : null;
+      if (!found) {
+        const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
+        found = res.ok ? await res.json() : null;
+      }
+      const p = found?.projects?.[0]; const d = found?.districts?.[0]; const dev = found?.developers?.[0];
+      const href = p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
+      if (href) { setIsFocused(false); router.push(href); }
+      else { setNoMatchFor(q); setIsFocused(true); }
+    } catch (err) {
+      setNoMatchFor(q); setIsFocused(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 relative z-[1000] -mt-10 md:-mt-14" ref={dropdownRef}>
       
       <form 
-        onSubmit={(e) => { 
-          e.preventDefault(); 
-          if (query.trim()) {
-            trackSearch(query);
-            router.push(`/${lang}/projects/?search=${query}`); 
-          }
-        }}
+        onSubmit={handleSubmit}
         className={`bg-white/95 backdrop-blur-xl p-2 md:p-3 rounded-[3rem] transition-all duration-500 flex items-center overflow-visible shadow-2xl ${isFocused ? 'ring-2 ring-[#C02026]' : ''}`}
       >
         <div className={`flex items-center justify-center ps-4 md:ps-8 transition-colors ${isFocused ? 'text-[#C02026]' : 'text-slate-400'}`}>
-          {loading ? <Loader2 size={24} className="animate-spin opacity-30" /> : <Search size={28} strokeWidth={2.5} />}
+          {(loading || submitting) ? <Loader2 size={24} className="animate-spin opacity-30" /> : <Search size={28} strokeWidth={2.5} />}
         </div>
 
         <input
@@ -108,6 +136,15 @@ export default function SearchBar({ lang }) {
 
       {showDropdown && (
         <div className="absolute top-full inset-x-4 mt-6 bg-white/98 backdrop-blur-3xl rounded-[3.5rem] shadow-premium border border-slate-50 overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500 text-start">
+          {noResults ? (
+            <div ref={noticeRef} role="status" aria-live="polite" className="p-10 md:p-14 text-center space-y-3">
+              <Search size={36} className="mx-auto text-slate-300" aria-hidden="true" />
+              <p className="text-xl md:text-2xl font-black text-slate-900">{isAr ? 'لا توجد مشاريع مطابقة' : 'No projects found'}</p>
+              <p className="text-sm md:text-base font-bold text-slate-500">
+                {isAr ? `مفيش نتائج لـ "${q}". جرّب اسم تاني أو اكتب جزء من الاسم.` : `Nothing matches "${q}". Try another name or a part of the name.`}
+              </p>
+            </div>
+          ) : (
           <div className="max-h-[60vh] overflow-y-auto p-8 md:p-12 space-y-12 custom-scrollbar">
             
             <div className="space-y-6">
@@ -168,6 +205,7 @@ export default function SearchBar({ lang }) {
             </div>
 
           </div>
+          )}
           
           <div className="p-6 bg-slate-950 text-center">
              <Link href={`/${lang}/projects/`} className="text-[10px] font-black text-white/50 hover:text-white uppercase tracking-[0.5em] transition-colors">

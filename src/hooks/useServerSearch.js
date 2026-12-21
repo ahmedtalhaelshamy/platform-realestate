@@ -11,6 +11,8 @@ const EMPTY = { projects: [], developers: [], districts: [], areas: [] };
 export default function useServerSearch(query, enabled = true, delay = 200) {
   const [data, setData] = useState(EMPTY);
   const [loading, setLoading] = useState(false);
+  // الكلمة اللي الـdata الحالية تخصها (عشان نعرف إن "مفيش نتائج" فعلًا لكلمة الكتابة الحالية مش لكلمة قديمة)
+  const [settledQuery, setSettledQuery] = useState('');
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -19,7 +21,7 @@ export default function useServerSearch(query, enabled = true, delay = 200) {
       setLoading(true);
       try {
         const res = await fetch(`/api/search/?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
-        if (res.ok) setData(await res.json());
+        if (res.ok) { const json = await res.json(); if (!controller.signal.aborted) { setData(json); setSettledQuery(query.trim()); } }
       } catch (error) {
         if (error?.name !== 'AbortError') console.error('Search error:', error);
       } finally {
@@ -29,5 +31,5 @@ export default function useServerSearch(query, enabled = true, delay = 200) {
     return () => { controller.abort(); clearTimeout(timer); };
   }, [query, enabled, delay]);
 
-  return { data, loading };
+  return { data, loading, settledQuery };
 }

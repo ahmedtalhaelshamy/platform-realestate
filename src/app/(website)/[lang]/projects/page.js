@@ -167,10 +167,8 @@ export default async function ProjectsPage({ params, searchParams }) {
             )}
           </div>
 
-          <div className="max-w-5xl mx-auto mt-24">
-             <div className="bg-white/5 backdrop-blur-3xl p-3 md:p-5 rounded-[3rem] border border-white/10 shadow-premium">
-                <SearchFilter lang={lang} isAr={isAr} />
-             </div>
+          <div className="max-w-5xl mx-auto mt-[7.5rem]">
+             <SearchFilter lang={lang} isAr={isAr} />
           </div>
         </div>
       </header>
