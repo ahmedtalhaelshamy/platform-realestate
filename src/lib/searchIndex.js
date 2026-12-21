@@ -17,16 +17,18 @@ const fetchIndex = async () => {
       "projectsCount": count(*[_type == "project" && references(^._id) && !(_id in path("drafts.**"))])
     },
     "districts": *[_type == "district" && defined(slug.current) && !(_id in path("drafts.**"))] | order(_createdAt desc){
-      _id, nameAr, nameEn, "slug": slug.current
+      _id, nameAr, nameEn, "slug": slug.current,
+      "projectsCount": count(*[_type == "project" && references(^._id) && !(_id in path("drafts.**"))])
     },
     "areas": *[_type == "location" && defined(slug.current) && !(_id in path("drafts.**"))] | order(order asc){
-      _id, nameAr, nameEn, "slug": slug.current
+      _id, nameAr, nameEn, "slug": slug.current,
+      "projectsCount": count(*[_type == "project" && references(^._id) && !(_id in path("drafts.**"))])
     }
   }`;
   return client.fetch(query);
 };
 
-export const getSearchIndex = unstable_cache(fetchIndex, ['search-index-v1'], { revalidate: 3600 });
+export const getSearchIndex = unstable_cache(fetchIndex, ['search-index-v2'], { revalidate: 3600 });
 
 // توحيد الحروف العربية لتجاهل الفروق الدقيقة في الكتابة (نفس منطق الواجهة القديم)
 export const normalizeSearch = (text) => {
@@ -57,10 +59,25 @@ export async function searchIndex(rawQuery) {
     };
   }
 
+  // ترتيب المناطق/المواقع: اسم مطابق تمامًا ثم يبدأ بالكلمة ثم يحتويها، وبعدين الأكثر مشاريع (عشان "التجمع" تجيب التجمع الخامس الأول)
+  const rankPlaces = (list) => list
+    .filter((x) => has(x.nameAr, x.nameEn))
+    .map((x, i) => {
+      const names = [x.nameAr, x.nameEn].map((n) => normalizeSearch(n).trim());
+      return { x, i, r: names.some((n) => n === term) ? 0 : names.some((n) => n.startsWith(term)) ? 1 : 2 };
+    })
+    .sort((a, b) => a.r - b.r || (b.x.projectsCount || 0) - (a.x.projectsCount || 0) || a.i - b.i)
+    .map((o) => o.x)
+    .slice(0, SECTION_LIMIT);
+
+  // المشاريع: اللي الكلمة في اسمها هي نفسها الأول، وبعدها اللي اتطابقت بسبب اسم المنطقة بس
+  const ownName = index.projects.filter((p) => has(p.titleAr, p.titleEn));
+  const byDistrictOnly = index.projects.filter((p) => !has(p.titleAr, p.titleEn) && has(p.districtNameAr, p.districtNameEn));
+
   return {
-    projects: index.projects.filter((p) => has(p.titleAr, p.titleEn, p.districtNameAr, p.districtNameEn)).slice(0, SECTION_LIMIT),
+    projects: [...ownName, ...byDistrictOnly].slice(0, SECTION_LIMIT),
     developers: index.developers.filter((d) => has(d.nameAr, d.nameEn)).slice(0, SECTION_LIMIT),
-    districts: index.districts.filter((d) => has(d.nameAr, d.nameEn)).slice(0, SECTION_LIMIT),
-    areas: index.areas.filter((a) => has(a.nameAr, a.nameEn)).slice(0, SECTION_LIMIT),
+    districts: rankPlaces(index.districts),
+    areas: rankPlaces(index.areas),
   };
 }
