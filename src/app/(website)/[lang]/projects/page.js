@@ -145,14 +145,14 @@ export default async function ProjectsPage({ params, searchParams }) {
           </nav>
 
           <div className="space-y-8">
-            <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-6 py-2.5 rounded-full text-white/80 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-4 backdrop-blur-md shadow-2xl">
+            <div className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-2.5 rounded-full text-slate-700 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-4 shadow-sm">
                 <Sparkles size={14} className="text-brand-red animate-pulse" aria-hidden="true" />
                 {isAr ? 'كتالوج المشاريع' : 'THE CATALOG'}
             </div>
 
             <h1 className={filters.search
               ? `text-6xl md:text-[9.5rem] font-black text-white uppercase leading-[0.85] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`
-              : 'text-4xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-5xl mx-auto drop-shadow-2xl'}>
+              : 'text-4xl md:text-7xl font-black text-slate-900 leading-tight tracking-tight max-w-5xl mx-auto'}>
                 {filters.search ? (
                     <>
                         <span className="text-brand-red">{isAr ? 'نتائج' : 'Results'}</span><br/>
@@ -163,7 +163,7 @@ export default async function ProjectsPage({ params, searchParams }) {
                 )}
             </h1>
             {!filters.search && (
-              <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto">{listIntro}</p>
+              <p className="text-slate-600 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto">{listIntro}</p>
             )}
           </div>
 
