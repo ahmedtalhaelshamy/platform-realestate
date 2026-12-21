@@ -135,7 +135,7 @@ export default async function ProjectsPage({ params, searchParams }) {
     <main className={`min-h-screen bg-white selection:bg-brand-red selection:text-white ${isAr ? 'font-almarai' : 'font-jakarta'}`} dir={isAr ? 'rtl' : 'ltr'}>
       
       {/* 🚀 1. PREMIUM HERO SECTION */}
-      <header className="relative bg-brand-dark pt-32 md:pt-52 pb-32 md:pb-48 px-6 overflow-hidden">
+      <header className="relative bg-[#080A0D] pt-32 md:pt-52 pb-32 md:pb-48 px-6 overflow-hidden">
         <div className="absolute top-0 end-0 w-[600px] h-[600px] bg-brand-red/10 rounded-full blur-[150px] animate-pulse pointer-events-none" aria-hidden="true" />
         <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#C02026_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
         
@@ -145,14 +145,14 @@ export default async function ProjectsPage({ params, searchParams }) {
           </nav>
 
           <div className="space-y-8">
-            <div className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-2.5 rounded-full text-slate-700 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-4 shadow-sm">
+            <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-6 py-2.5 rounded-full text-white/80 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-4 backdrop-blur-md shadow-2xl">
                 <Sparkles size={14} className="text-brand-red animate-pulse" aria-hidden="true" />
                 {isAr ? 'كتالوج المشاريع' : 'THE CATALOG'}
             </div>
 
             <h1 className={filters.search
               ? `text-6xl md:text-[9.5rem] font-black text-white uppercase leading-[0.85] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`
-              : 'text-4xl md:text-7xl font-black text-slate-900 leading-tight tracking-tight max-w-5xl mx-auto'}>
+              : 'text-4xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-5xl mx-auto drop-shadow-2xl'}>
                 {filters.search ? (
                     <>
                         <span className="text-brand-red">{isAr ? 'نتائج' : 'Results'}</span><br/>
@@ -163,7 +163,7 @@ export default async function ProjectsPage({ params, searchParams }) {
                 )}
             </h1>
             {!filters.search && (
-              <p className="text-slate-600 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto">{listIntro}</p>
+              <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto">{listIntro}</p>
             )}
           </div>
 
