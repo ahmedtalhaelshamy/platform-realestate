@@ -69,12 +69,13 @@ export default function SearchBar({ lang }) {
   }, []);
 
   // 🚀 الفلترة بتتم على السيرفر (في اللغتين وبتوحيد الحروف)، هنا بس تحديد عدد العناصر المعروضة
+  const nq = normName(query);
   const suggestions = useMemo(() => ({
-    projects: data.projects.slice(0, 5),
+    projects: (nq ? data.projects.filter((p) => [p.titleAr, p.titleEn].some((t) => t && normName(t).includes(nq))) : data.projects).slice(0, 5),
     developers: data.developers.slice(0, 3),
     districts: data.districts.slice(0, 3),
     areas: data.areas.slice(0, 3),
-  }), [data]);
+  }), [data, nq]);
 
   const q = query.trim();
   const hasMatches = suggestions.projects.length + suggestions.developers.length + suggestions.districts.length + suggestions.areas.length > 0;
@@ -83,6 +84,7 @@ export default function SearchBar({ lang }) {
   useEffect(() => {
     if (noResults && isFocused) noticeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [noResults, isFocused]);
+  const placesFirst = q.length > 0 && suggestions.districts.length + suggestions.areas.length > 0;
   const showDropdown = isFocused && (query.length > 0 || data.projects.length > 0);
 
   // بحث/Enter: نروح لأعلى اقتراح (مشروع ثم منطقة ثم مطور). لو مفيش نتيجة نفضل في الصفحة ونعرض الرسالة.
@@ -97,12 +99,13 @@ export default function SearchBar({ lang }) {
         const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
         found = res.ok ? await res.json() : null;
       }
-      // لو النص مطابق تمامًا لاسم منطقة (district) أو مطور أو موقع (location) (عربي أو إنجليزي، من غير حساسية لحالة الحروف) نروح له الأول، وإلا: مشروع ثم district ثم موقع ثم مطور
-      const exactName = (list) => (list || []).find((x) => x?.slug && [x.nameAr, x.nameEn].some((n) => n && normName(n) === normName(q)));
-      const exactD = exactName(found?.districts); const exactDev = exactName(found?.developers); const exactA = exactName(found?.areas);
-      const p = found?.projects?.[0]; const d = found?.districts?.[0]; const a = found?.areas?.[0]; const dev = found?.developers?.[0];
-      const href = exactD ? `/${lang}/districts/${exactD.slug}/` : exactDev ? `/${lang}/developers/${exactDev.slug}/` : exactA ? `/${lang}/locations/${exactA.slug}/`
-        : p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : a?.slug ? `/${lang}/locations/${a.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
+      // 1) منطقة (district) أو موقع (location) اسمها فيه النص (مطابق أو جزئي، عربي أو إنجليزي): نروح لصفحتها، والـdistrict أولًا
+      // 2) مطور اسمه مطابق تمامًا  3) مشروع النص في اسمه هو (مش بسبب اسم منطقته)  4) مطور اسمه فيه النص
+      const exactDev = (found?.developers || []).find((x) => x?.slug && [x.nameAr, x.nameEn].some((n) => n && normName(n) === nq));
+      const ownProject = (found?.projects || []).find((x) => x?.slug && [x.titleAr, x.titleEn].some((t) => t && normName(t).includes(nq)));
+      const d = found?.districts?.[0]; const a = found?.areas?.[0]; const dev = found?.developers?.[0];
+      const href = d?.slug ? `/${lang}/districts/${d.slug}/` : a?.slug ? `/${lang}/locations/${a.slug}/`
+        : exactDev ? `/${lang}/developers/${exactDev.slug}/` : ownProject ? `/${lang}/projects/${ownProject.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
       if (href) { setIsFocused(false); router.push(href); }
       else { setNoMatchFor(q); setIsFocused(true); }
     } catch (err) {
@@ -155,10 +158,10 @@ export default function SearchBar({ lang }) {
               </p>
             </div>
           ) : (
-          <div className="max-h-[60vh] overflow-y-auto p-8 md:p-12 space-y-12 custom-scrollbar">
+          <div className="max-h-[60vh] overflow-y-auto p-8 md:p-12 flex flex-col gap-12 custom-scrollbar">
             
             {(!query || suggestions.projects.length > 0) && (
-            <div className="space-y-6">
+            <div className={`space-y-6 ${placesFirst ? 'order-2' : 'order-1'}`}>
               <h4 className="text-[10px] font-black text-[#C02026] uppercase flex items-center gap-3 tracking-[0.5em] italic opacity-60">
                 <Target size={16} /> {query ? (isAr ? 'المشاريع المطابقة' : 'Top Matches') : (isAr ? 'مشاريع مقترحة' : 'Spotlight')}
               </h4>
@@ -189,7 +192,7 @@ export default function SearchBar({ lang }) {
             </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 border-t border-slate-50 pt-10 text-start">
+            <div className={`grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 text-start ${placesFirst ? 'order-1' : 'order-2 border-t border-slate-50 pt-10'}`}>
                 <div className="space-y-6">
                   <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] italic flex items-center gap-3 ps-2">
                     <Navigation size={14} /> {isAr ? 'أهم المناطق' : 'Prime Hubs'}
