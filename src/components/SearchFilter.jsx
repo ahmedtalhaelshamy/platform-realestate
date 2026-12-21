@@ -56,6 +56,7 @@ export default function SearchBar({ lang }) {
       })),
       developers: (results.developers || []).map(d => ({ ...d, nameDisplay: pick(d.nameAr, d.nameEn) })),
       districts: (results.districts || []).map(d => ({ ...d, nameDisplay: pick(d.nameAr, d.nameEn) })),
+      areas: (results.areas || []).map(a => ({ ...a, nameDisplay: pick(a.nameAr, a.nameEn) })),
     };
   }, [results, isAr]);
 
@@ -72,10 +73,11 @@ export default function SearchBar({ lang }) {
     projects: data.projects.slice(0, 5),
     developers: data.developers.slice(0, 3),
     districts: data.districts.slice(0, 3),
+    areas: data.areas.slice(0, 3),
   }), [data]);
 
   const q = query.trim();
-  const hasMatches = suggestions.projects.length + suggestions.developers.length + suggestions.districts.length > 0;
+  const hasMatches = suggestions.projects.length + suggestions.developers.length + suggestions.districts.length + suggestions.areas.length > 0;
   const noResults = q.length > 0 && ((settledQuery === q && !loading && !hasMatches) || noMatchFor === q);
   // على الموبايل (خصوصًا الرئيسية) القائمة بتبقى تحت الشاشة: نطلّع رسالة "مفيش نتائج" في المتناول
   useEffect(() => {
@@ -95,12 +97,12 @@ export default function SearchBar({ lang }) {
         const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
         found = res.ok ? await res.json() : null;
       }
-      // لو النص مطابق تمامًا لاسم منطقة أو مطور (عربي أو إنجليزي، من غير حساسية لحالة الحروف) نروح له الأول، وإلا: مشروع ثم منطقة ثم مطور
+      // لو النص مطابق تمامًا لاسم منطقة (district) أو مطور أو موقع (location) (عربي أو إنجليزي، من غير حساسية لحالة الحروف) نروح له الأول، وإلا: مشروع ثم district ثم موقع ثم مطور
       const exactName = (list) => (list || []).find((x) => x?.slug && [x.nameAr, x.nameEn].some((n) => n && normName(n) === normName(q)));
-      const exactD = exactName(found?.districts); const exactDev = exactName(found?.developers);
-      const p = found?.projects?.[0]; const d = found?.districts?.[0]; const dev = found?.developers?.[0];
-      const href = exactD ? `/${lang}/districts/${exactD.slug}/` : exactDev ? `/${lang}/developers/${exactDev.slug}/`
-        : p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
+      const exactD = exactName(found?.districts); const exactDev = exactName(found?.developers); const exactA = exactName(found?.areas);
+      const p = found?.projects?.[0]; const d = found?.districts?.[0]; const a = found?.areas?.[0]; const dev = found?.developers?.[0];
+      const href = exactD ? `/${lang}/districts/${exactD.slug}/` : exactDev ? `/${lang}/developers/${exactDev.slug}/` : exactA ? `/${lang}/locations/${exactA.slug}/`
+        : p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : a?.slug ? `/${lang}/locations/${a.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
       if (href) { setIsFocused(false); router.push(href); }
       else { setNoMatchFor(q); setIsFocused(true); }
     } catch (err) {
@@ -155,6 +157,7 @@ export default function SearchBar({ lang }) {
           ) : (
           <div className="max-h-[60vh] overflow-y-auto p-8 md:p-12 space-y-12 custom-scrollbar">
             
+            {(!query || suggestions.projects.length > 0) && (
             <div className="space-y-6">
               <h4 className="text-[10px] font-black text-[#C02026] uppercase flex items-center gap-3 tracking-[0.5em] italic opacity-60">
                 <Target size={16} /> {query ? (isAr ? 'المشاريع المطابقة' : 'Top Matches') : (isAr ? 'مشاريع مقترحة' : 'Spotlight')}
@@ -184,8 +187,9 @@ export default function SearchBar({ lang }) {
                 })}
               </div>
             </div>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 border-t border-slate-50 pt-10 text-start">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 border-t border-slate-50 pt-10 text-start">
                 <div className="space-y-6">
                   <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] italic flex items-center gap-3 ps-2">
                     <Navigation size={14} /> {isAr ? 'أهم المناطق' : 'Prime Hubs'}
@@ -194,6 +198,18 @@ export default function SearchBar({ lang }) {
                     {(query ? suggestions.districts : data.districts.slice(0, 6)).map(d => (
                       <Link prefetch={false} key={d._id} href={`/${lang}/districts/${d.slug}/`} onClick={() => setIsFocused(false)} className="px-5 py-3 bg-slate-50 rounded-2xl text-[11px] font-black text-slate-600 hover:bg-[#C02026] hover:text-white transition-all uppercase tracking-tighter italic border border-slate-100">
                         {d.nameDisplay}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-6">
+                  <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em] italic flex items-center gap-3 ps-2">
+                    <MapPin size={14} /> {isAr ? 'المناطق الاستثمارية' : 'Hotspots'}
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {(query ? suggestions.areas : data.areas.slice(0, 6)).map(a => (
+                      <Link prefetch={false} key={a._id} href={`/${lang}/locations/${a.slug}/`} onClick={() => setIsFocused(false)} className="px-5 py-3 bg-slate-50 rounded-2xl text-[11px] font-black text-slate-600 hover:bg-[#C02026] hover:text-white transition-all uppercase tracking-tighter italic border border-slate-100">
+                        {a.nameDisplay}
                       </Link>
                     ))}
                   </div>
