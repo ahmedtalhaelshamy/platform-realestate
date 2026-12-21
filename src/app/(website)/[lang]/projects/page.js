@@ -135,9 +135,11 @@ export default async function ProjectsPage({ params, searchParams }) {
     <main className={`min-h-screen bg-white selection:bg-brand-red selection:text-white ${isAr ? 'font-almarai' : 'font-jakarta'}`} dir={isAr ? 'rtl' : 'ltr'}>
       
       {/* 🚀 1. PREMIUM HERO SECTION */}
-      <header className="relative bg-[#080A0D] pt-32 md:pt-52 pb-32 md:pb-48 px-6 overflow-hidden">
-        <div className="absolute top-0 end-0 w-[600px] h-[600px] bg-brand-red/10 rounded-full blur-[150px] animate-pulse pointer-events-none" aria-hidden="true" />
-        <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#C02026_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
+      <header className="relative bg-[#080A0D] pt-32 md:pt-52 pb-32 md:pb-48 px-6">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="absolute top-0 end-0 w-[600px] h-[600px] bg-brand-red/10 rounded-full blur-[150px] animate-pulse" />
+          <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#C02026_1px,transparent_1px)] [background-size:32px_32px]" />
+        </div>
         
         <div className="max-w-7xl mx-auto relative z-10 text-center">
           <nav className="flex justify-center mb-12 overflow-x-auto no-scrollbar" aria-label={isAr ? "مسار التنقل" : "Breadcrumb"}>

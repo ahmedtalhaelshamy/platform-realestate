@@ -20,6 +20,9 @@ const TYPE_CONFIG = {
   default: { icon: LayoutGrid, color: 'text-slate-600', bg: 'bg-slate-100', ar: 'مشروع', en: 'Project' }
 };
 
+// مقارنة الأسماء: حروف صغيرة، من غير تشكيل ولا تطويل، وتوحيد الألف والياء والتاء المربوطة والمسافات
+const normName = (v) => String(v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+
 export default function SearchBar({ lang }) {
   const router = useRouter();
   const isAr = lang === 'ar';
@@ -92,8 +95,12 @@ export default function SearchBar({ lang }) {
         const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
         found = res.ok ? await res.json() : null;
       }
+      // لو النص مطابق تمامًا لاسم منطقة أو مطور (عربي أو إنجليزي، من غير حساسية لحالة الحروف) نروح له الأول، وإلا: مشروع ثم منطقة ثم مطور
+      const exactName = (list) => (list || []).find((x) => x?.slug && [x.nameAr, x.nameEn].some((n) => n && normName(n) === normName(q)));
+      const exactD = exactName(found?.districts); const exactDev = exactName(found?.developers);
       const p = found?.projects?.[0]; const d = found?.districts?.[0]; const dev = found?.developers?.[0];
-      const href = p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
+      const href = exactD ? `/${lang}/districts/${exactD.slug}/` : exactDev ? `/${lang}/developers/${exactDev.slug}/`
+        : p?.slug ? `/${lang}/projects/${p.slug}/` : d?.slug ? `/${lang}/districts/${d.slug}/` : dev?.slug ? `/${lang}/developers/${dev.slug}/` : null;
       if (href) { setIsFocused(false); router.push(href); }
       else { setNoMatchFor(q); setIsFocused(true); }
     } catch (err) {
@@ -108,7 +115,7 @@ export default function SearchBar({ lang }) {
       
       <form 
         onSubmit={handleSubmit}
-        className={`bg-white/95 backdrop-blur-xl p-2 md:p-3 rounded-[3rem] transition-all duration-500 flex items-center overflow-visible shadow-2xl ${isFocused ? 'ring-2 ring-[#C02026]' : ''}`}
+        className={`bg-white/95 backdrop-blur-xl p-2 md:p-3 rounded-[3rem] transition-all duration-500 flex items-center overflow-visible shadow-2xl focus-within:ring-2 focus-within:ring-[#C02026] ${isFocused ? 'ring-2 ring-[#C02026]' : ''}`}
       >
         <div className={`flex items-center justify-center ps-4 md:ps-8 transition-colors ${isFocused ? 'text-[#C02026]' : 'text-slate-400'}`}>
           {(loading || submitting) ? <Loader2 size={24} className="animate-spin opacity-30" /> : <Search size={28} strokeWidth={2.5} />}
@@ -119,6 +126,7 @@ export default function SearchBar({ lang }) {
           value={query}
           onFocus={() => { setIsFocused(true); setActivated(true); }}
           onChange={(e) => setQuery(e.target.value)}
+          style={{ outline: 'none' }}
           placeholder={isAr ? 'ابحث عن منطقة، كمبوند، أو مطور...' : 'Search area, compound, or titan...'}
           className="w-full bg-transparent border-none outline-none ring-0 focus:ring-0 px-6 py-4 md:py-6 text-lg md:text-xl text-slate-900 font-extrabold placeholder:text-slate-400 italic tracking-tight leading-relaxed"
         />
@@ -141,7 +149,7 @@ export default function SearchBar({ lang }) {
               <Search size={36} className="mx-auto text-slate-300" aria-hidden="true" />
               <p className="text-xl md:text-2xl font-black text-slate-900">{isAr ? 'لا توجد مشاريع مطابقة' : 'No projects found'}</p>
               <p className="text-sm md:text-base font-bold text-slate-500">
-                {isAr ? `مفيش نتائج لـ "${q}". جرّب اسم تاني أو اكتب جزء من الاسم.` : `Nothing matches "${q}". Try another name or a part of the name.`}
+                {isAr ? `لا توجد نتائج لـ «${q}». جرّب اسمًا آخر أو جزءًا من الاسم.` : `Nothing matches "${q}". Try another name or a part of the name.`}
               </p>
             </div>
           ) : (
