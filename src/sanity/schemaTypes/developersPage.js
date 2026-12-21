@@ -29,6 +29,22 @@ const developersPageSchema = {
       initialValue: 'Our Titans',
       group: 'content' 
     },
+    {
+      name: 'introAr',
+      title: 'مقدمة قصيرة تحت العنوان - عربي',
+      type: 'text',
+      rows: 4,
+      group: 'content',
+      description: 'فقرة تظهر تحت الـH1 في /ar/developers/. الـH1 نفسه من seo.h1Ar. لو فاضية بتظهر مقدمة افتراضية من الكود.'
+    },
+    {
+      name: 'introEn',
+      title: 'Short intro under the heading - English',
+      type: 'text',
+      rows: 4,
+      group: 'content',
+      description: 'Paragraph shown under the H1 on /en/developers/. The H1 itself is seo.h1En. If empty, a default intro from the code is shown.'
+    },
 
     // ==========================================
     // 🤖 حقول الذكاء الاصطناعي (GEO & AEO Updates)

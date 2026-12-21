@@ -123,8 +123,13 @@ export default async function ProjectsPage({ params, searchParams }) {
   const isAr = lang === 'ar';
   
   // ✅ [AEO]: جلب بيانات السيو لتعزيز السياق للذكاء الاصطناعي
-  const settings = await client.fetch(`*[_type == "siteSettings"][0]{ projectsSeo, aiSummaryAr, aiSummaryEn }`);
+  const settings = await client.fetch(`*[_type == "siteSettings"][0]{ projectsSeo, projectsIntroAr, projectsIntroEn, aiSummaryAr, aiSummaryEn }`);
   const aiSummary = isAr ? settings?.aiSummaryAr : settings?.aiSummaryEn;
+  // H1 والمقدمة من Sanity (siteSettings.projectsSeo.h1En/h1Ar و projectsIntroEn/projectsIntroAr). لو فاضيين بنرجع للنص الافتراضي هنا.
+  const listH1 = (isAr ? settings?.projectsSeo?.h1Ar : settings?.projectsSeo?.h1En)?.trim() || (isAr ? "المشاريع العقارية في مصر" : 'Real Estate Projects in Egypt');
+  const listIntro = (isAr ? settings?.projectsIntroAr : settings?.projectsIntroEn)?.trim() || (isAr
+    ? "تصفّح المشاريع العقارية المعروضة على بلاتفورم في مختلف أنحاء مصر داخل كتالوج واحد. اكتب في خانة البحث للوصول إلى أي مشروع بالاسم، أو انتقل إلى صفحة منطقة أو مطور من الاقتراحات التي تظهر أثناء الكتابة. يعرض الكتالوج أول المشاريع ويتيح لك عرض المزيد، وكل بطاقة تفتح صفحة المشروع الكاملة بتفاصيله ومنطقته ومطوره. افتح عدة مشاريع وقارن بينها قبل أن تقرر."
+    : "Browse the real estate projects listed on Platform across Egypt in one catalog. Type in the search box to find a project by name, or jump to an area or developer page from the suggestions that appear as you type. The catalog shows the first projects and lets you load more, and every card opens the full project page with its details, area and developer. Open a few projects and compare them before you decide.");
 
   return (
     <main className={`min-h-screen bg-white selection:bg-brand-red selection:text-white ${isAr ? 'font-almarai' : 'font-jakarta'}`} dir={isAr ? 'rtl' : 'ltr'}>
@@ -142,19 +147,24 @@ export default async function ProjectsPage({ params, searchParams }) {
           <div className="space-y-8">
             <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-6 py-2.5 rounded-full text-white/80 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-4 backdrop-blur-md shadow-2xl">
                 <Sparkles size={14} className="text-brand-red animate-pulse" aria-hidden="true" />
-                {isAr ? 'استكشف أرقى العقارات في مصر' : 'The Most Exclusive Directory'}
+                {isAr ? 'كتالوج المشاريع' : 'THE CATALOG'}
             </div>
 
-            <h1 className={`text-6xl md:text-[9.5rem] font-black text-white uppercase leading-[0.85] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`}>
+            <h1 className={filters.search
+              ? `text-6xl md:text-[9.5rem] font-black text-white uppercase leading-[0.85] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`
+              : 'text-4xl md:text-7xl font-black text-white leading-tight tracking-tight max-w-5xl mx-auto drop-shadow-2xl'}>
                 {filters.search ? (
                     <>
                         <span className="text-brand-red">{isAr ? 'نتائج' : 'Results'}</span><br/>
                         <span className="text-4xl md:text-8xl opacity-80">{filters.search}</span>
                     </>
                 ) : (
-                    <>{isAr ? 'كتالوج' : 'THE'}<br/><span className="text-brand-red not-italic">{isAr ? 'المشاريع' : 'CATALOG'}</span></>
+                    <>{listH1}</>
                 )}
             </h1>
+            {!filters.search && (
+              <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto">{listIntro}</p>
+            )}
           </div>
 
           <div className="max-w-5xl mx-auto mt-24">
