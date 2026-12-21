@@ -96,6 +96,17 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
 
+      // 🔁 مشاريع اتغيّر الـ slug بتاعها في Sanity (اتطوّل أو اتصحّح). قواعد ثابتة بالمسار الكامل، ar و en.
+      // الأهداف كلها 200. الخريطة: seo-agent/sites/platform.redirects-pr15.json
+      { source: '/en/projects/the-waterway/', destination: '/en/projects/the-waterway-west/', permanent: true },
+      { source: '/ar/projects/the-waterway/', destination: '/ar/projects/the-waterway-west/', permanent: true },
+      { source: '/en/projects/lagoons/', destination: '/en/projects/Modon-lagoons/', permanent: true },
+      { source: '/ar/projects/lagoons/', destination: '/ar/projects/Modon-lagoons/', permanent: true },
+      { source: '/en/projects/white-residence/', destination: '/en/projects/white-residence-New-Cairo/', permanent: true },
+      { source: '/ar/projects/white-residence/', destination: '/ar/projects/white-residence-New-Cairo/', permanent: true },
+      { source: '/en/projects/riwaq-residence/', destination: '/en/projects/rewaq-residence/', permanent: true },
+      { source: '/ar/projects/riwaq-residence/', destination: '/ar/projects/rewaq-residence/', permanent: true },
+
       // slug بمسافة في آخره (مثل /projects/azha%20/) ← نفس الـ slug بعد التنضيف
       { source: '/:lang(ar|en)/projects/:slug([^/]+)%20/', destination: '/:lang/projects/:slug/', permanent: true },
       // /projects/{slug}/-/ ← /projects/{slug}/
