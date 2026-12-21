@@ -184,6 +184,22 @@ export default defineType({
       type: 'seo',
       group: 'seo',
     }),
+    defineField({
+      name: 'projectsIntroAr',
+      title: 'مقدمة صفحة المشاريع - عربي',
+      type: 'text',
+      rows: 4,
+      group: 'seo',
+      description: 'فقرة تظهر تحت الـH1 في /ar/projects/ (الـH1 من SEO صفحة المشاريع > h1Ar). لو فاضية بتظهر مقدمة افتراضية من الكود.',
+    }),
+    defineField({
+      name: 'projectsIntroEn',
+      title: 'Projects page intro - English',
+      type: 'text',
+      rows: 4,
+      group: 'seo',
+      description: 'Paragraph shown under the H1 on /en/projects/ (the H1 is SEO صفحة المشاريع > h1En). If empty, a default intro from the code is shown.',
+    }),
   ],
 
   preview: {

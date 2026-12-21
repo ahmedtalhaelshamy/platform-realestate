@@ -15,7 +15,9 @@ const BASE_URL = 'https://platformrealestate.co';
 export default function DevelopersListClient({ 
   initialDevelopers = [], 
   initialPosts = [], 
-  lang 
+  lang,
+  h1,
+  intro
 }) {
   const isAr = lang === 'ar';
   const [query, setQuery] = useState("");
@@ -115,9 +117,12 @@ export default function DevelopersListClient({
           <div className="flex justify-center mb-8">
             <Breadcrumbs items={[{ label: isAr ? 'المطورين' : 'TITANS' }]} lang={lang} />
           </div>
-          <h1 className="text-5xl md:text-[8rem] font-black text-white mb-12 tracking-tighter uppercase italic leading-none">
-            {isAr ? 'عمالقة' : 'THE'} <span className="text-[#C02026] not-italic">{isAr ? 'التطوير' : 'TITANS'}</span>
-          </h1>
+          {/* السطر الصغير فوق الـH1 (كان H1 قبل كده). الـH1 الحقيقي جاي من Sanity (developersPage.seo.h1En / h1Ar) */}
+          <p className="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-6 py-2.5 rounded-full text-white/80 text-[10px] md:text-xs font-black uppercase tracking-[0.4em] mb-6">
+            {isAr ? 'عمالقة' : 'THE'} <span className="text-[#C02026]">{isAr ? 'التطوير' : 'TITANS'}</span>
+          </p>
+          <h1 className="text-4xl md:text-7xl font-black text-white mb-6 tracking-tight leading-tight max-w-5xl mx-auto">{h1}</h1>
+          <p className="text-slate-300 text-base md:text-lg font-medium leading-relaxed max-w-3xl mx-auto mb-12">{intro}</p>
 
           {/* 🔍 منطقة البحث الشامل */}
           <div className="max-w-2xl mx-auto relative" ref={wrapperRef}>

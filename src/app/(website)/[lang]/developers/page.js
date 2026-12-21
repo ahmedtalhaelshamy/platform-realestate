@@ -71,6 +71,13 @@ export default async function DevelopersPage({ params }) {
     "projectsCount": count(*[_type == "project" && references(^._id) && !(_id in path("drafts.**"))])
   }`);
 
+  // 1.1 H1 والمقدمة من Sanity (developersPage: seo.h1En/h1Ar و introEn/introAr). لو فاضيين بنرجع للنص الافتراضي هنا.
+  const pageCopy = await client.fetch(`*[_type == "developersPage"][0]{ "h1Ar": seo.h1Ar, "h1En": seo.h1En, introAr, introEn }`);
+  const h1 = (isAr ? pageCopy?.h1Ar : pageCopy?.h1En)?.trim() || (isAr ? "المطورون العقاريون في مصر" : 'Real Estate Developers in Egypt');
+  const intro = (isAr ? pageCopy?.introAr : pageCopy?.introEn)?.trim() || (isAr
+    ? "المطورون العقاريون في مصر هم الشركات التي تقف وراء الكمبوندات والأبراج والمجتمعات السكنية المطروحة للبيع اليوم. تصفّح المطورين المعروضين على بلاتفورم واستخدم خانة البحث للوصول إلى أي مطور بالاسم. افتح صفحة أي مطور لتشاهد مشاريعه، ثم انتقل إلى صفحات المشاريع لتقرأ التفاصيل قبل أن تتخذ قرارك. ولو محتاج مساعدة في الاختيار بين المطورين، فريق بلاتفورم يقدر يعرّفك على مشاريعهم الحالية."
+    : "Real estate developers in Egypt are the companies behind the compounds, towers and communities you can buy into today. Browse the developers listed on Platform and use the search box to find one by name. Open any developer page to see its projects, then move on to the project pages to read the details before you make a decision. If you want help choosing between developers, the Platform team can walk you through their current projects.");
+
   // 2. جلب أحدث 3 أخبار متعلقة بالشركات لعرضها في قسم TITAN INTEL
   const initialPosts = await client.fetch(`*[_type == "post" && language == $lang] | order(_createdAt desc)[0...3] {
     title, "slug": slug.current, mainImage, overview, _createdAt
@@ -107,6 +114,8 @@ export default async function DevelopersPage({ params }) {
           initialDevelopers={developers} 
           initialPosts={initialPosts} 
           lang={lang} 
+          h1={h1}
+          intro={intro}
         />
       </Suspense>
     </>
