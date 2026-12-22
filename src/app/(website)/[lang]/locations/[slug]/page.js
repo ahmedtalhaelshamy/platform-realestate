@@ -130,7 +130,7 @@ export default async function LocationDetailPage({ params }) {
             <Sparkles size={16} className="animate-pulse" />
             <span className="text-[10px] font-black uppercase tracking-widest">{isAr ? 'دليل المناطق الاستثمارية 2026' : 'Exclusive 2026 Asset Guide'}</span>
           </div>
-          <h1 className="text-5xl md:text-[8rem] lg:text-[10rem] font-black drop-shadow-2xl uppercase leading-none">{locName}</h1>
+          <h1 className="text-4xl sm:text-6xl md:text-[min(8rem,12vw)] lg:text-[min(10rem,12vw)] font-black drop-shadow-2xl uppercase leading-none">{locName}</h1>
         </div>
       </section>
 

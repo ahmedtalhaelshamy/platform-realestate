@@ -217,7 +217,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
         
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-6 text-center z-20 max-w-7xl mx-auto">
             <nav className="mb-12 flex justify-center"><Breadcrumbs items={breadcrumbItems} lang={lang} /></nav>
-            <h1 className={`text-5xl md:text-[8rem] lg:text-[10rem] font-black mb-8 uppercase leading-[1.1] md:leading-[0.9] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`}>{distName}</h1>
+            <h1 className={`text-4xl sm:text-6xl md:text-[min(8rem,12vw)] lg:text-[min(10rem,12vw)] font-black mb-8 uppercase leading-[1.1] md:leading-[0.9] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`}>{distName}</h1>
             <div className="inline-flex items-center gap-3 bg-brand-red text-white px-6 py-3 rounded-2xl shadow-xl border border-white/10">
                 <MapPin size={18} aria-hidden="true" />
                 <span className="text-xs font-black uppercase tracking-widest">{parentLocName}</span>
