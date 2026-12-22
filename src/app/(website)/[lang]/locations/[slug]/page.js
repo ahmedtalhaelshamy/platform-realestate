@@ -121,7 +121,7 @@ export default async function LocationDetailPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphElements }) }} />
       
       {/* 1. HERO SECTION */}
-      <section className="relative h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden bg-brand-dark pt-20">
+      <section className="relative min-h-[60vh] md:min-h-[70vh] flex items-center justify-center overflow-hidden bg-brand-dark pt-20 pb-32">
         {hasImage(locationData.image) && <Image src={urlFor(locationData.image).url()} alt={locName} fill sizes="100vw" className="object-cover opacity-50 scale-105 animate-slow-zoom" priority />}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-gray-50 via-brand-dark/20 to-brand-dark/60 z-10" />
         <div className="relative z-30 text-center text-white px-6 max-w-7xl animate-fade-in-up">
@@ -130,7 +130,7 @@ export default async function LocationDetailPage({ params }) {
             <Sparkles size={16} className="animate-pulse" />
             <span className="text-[10px] font-black uppercase tracking-widest">{isAr ? 'دليل المناطق الاستثمارية 2026' : 'Exclusive 2026 Asset Guide'}</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl md:text-[min(8rem,12vw)] lg:text-[min(10rem,12vw)] font-black drop-shadow-2xl uppercase leading-none">{locName}</h1>
+          <h1 className="text-4xl sm:text-6xl md:text-[min(8rem,10vw)] lg:text-[min(9rem,8.5vw)] font-black drop-shadow-2xl uppercase leading-none">{locName}</h1>
         </div>
       </section>
 
