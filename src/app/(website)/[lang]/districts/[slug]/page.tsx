@@ -198,7 +198,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphElements }) }} />
       
       {/* 1. HERO SECTION */}
-      <section className="relative h-[55vh] md:h-[70vh] w-full bg-brand-dark overflow-hidden">
+      <section className="relative w-full bg-brand-dark overflow-hidden">
         {hasImage(district.image) ? (
         <Image 
           src={urlFor(district.image).url()} 
@@ -215,9 +215,9 @@ export default async function DistrictPage({ params }: { params: Promise<{ slug:
         {hasImage(district.image) && <div className="absolute inset-0 bg-brand-dark/50" aria-hidden="true" />}
         <div className="absolute inset-0 bg-gradient-to-t from-white via-brand-dark/20 to-brand-dark/60 z-10" />
         
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-6 text-center z-20 max-w-7xl mx-auto">
+        <div className="relative flex flex-col items-center justify-center min-h-[55vh] md:min-h-[70vh] pt-24 pb-28 text-white px-6 text-center z-20 max-w-7xl mx-auto">
             <nav className="mb-12 flex justify-center"><Breadcrumbs items={breadcrumbItems} lang={lang} /></nav>
-            <h1 className={`text-5xl md:text-[8rem] lg:text-[10rem] font-black mb-8 uppercase leading-[1.1] md:leading-[0.9] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`}>{distName}</h1>
+            <h1 className={`text-4xl sm:text-6xl md:text-[min(8rem,10vw)] lg:text-[min(9rem,8.5vw)] font-black mb-8 uppercase leading-[1.1] md:leading-[0.9] drop-shadow-2xl ${isAr ? 'tracking-normal' : 'italic tracking-tighter'}`}>{distName}</h1>
             <div className="inline-flex items-center gap-3 bg-brand-red text-white px-6 py-3 rounded-2xl shadow-xl border border-white/10">
                 <MapPin size={18} aria-hidden="true" />
                 <span className="text-xs font-black uppercase tracking-widest">{parentLocName}</span>
