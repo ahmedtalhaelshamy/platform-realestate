@@ -5,7 +5,7 @@ import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {apiVersion, dataset, projectId} from './src/sanity/env'
 import {schemaTypes} from './src/sanity/schemaTypes'
-import { Globe, Newspaper, Layout, Settings, Users, Building2, FileText, Map } from 'lucide-react'
+import { Globe, Newspaper, Layout, Settings, Users, Building2, FileText, Map, Inbox } from 'lucide-react'
 
 // ✅ 1. تحديث قائمة الـ Singletons لمنع التكرار والحذف
 const singletonTypes = new Set([
@@ -25,6 +25,19 @@ const myStructure = (S) =>
     .title('لوحة تحكم بلاتفورم')
     .items([
       
+      // 📥 طلبات العملاء من فورم المشاريع وتواصل معنا
+      S.listItem()
+        .title('طلبات العملاء')
+        .icon(Inbox)
+        .id('lead')
+        .child(
+          S.documentTypeList('lead')
+            .title('طلبات العملاء')
+            .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
+        ),
+
+      S.divider(),
+
       // ✍️ المجموعة الأولى: المحتوى الإخباري (Posts + Authors + SEO)
       S.listItem()
         .title('المدونة ومركز الأخبار')
@@ -119,7 +132,7 @@ const myStructure = (S) =>
       // تصفية أي أنواع أخرى متبقية تلقائياً (Backup)
       ...S.documentTypeListItems().filter(
         (listItem) => !singletonTypes.has(listItem.getId()) && 
-        !['project', 'developer', 'location', 'district', 'post', 'author', 'blogPage', 'termsPage', 'sitemapPage'].includes(listItem.getId())
+        !['project', 'developer', 'location', 'district', 'post', 'author', 'blogPage', 'termsPage', 'sitemapPage', 'lead'].includes(listItem.getId())
       ),
     ])
 
@@ -131,12 +144,15 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     templates: (templates) =>
-      templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+      templates.filter(({ schemaType }) => !singletonTypes.has(schemaType) && schemaType !== 'lead'),
   },
 
   document: {
+    // طلب العميل مايتنسخش: النسخة هتاخد id عام يظهر للـ public API
     actions: (input, context) =>
-      singletonTypes.has(context.schemaType)
+      context.schemaType === 'lead'
+        ? input.filter(({ action }) => action !== 'duplicate')
+        : singletonTypes.has(context.schemaType)
         ? input.filter(({ action }) => action !== 'duplicate' && action !== 'delete' && action !== 'unpublish')
         : input,
   },

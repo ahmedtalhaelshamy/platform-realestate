@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic';
 // مكونات ثقيلة (swiper / framer-motion) تحت الصفحة: تُحمَّل في chunk منفصل
 const AutoProjectCarousel = dynamic(() => import('../AutoProjectsCarousel'));
 import Breadcrumbs from '../Breadcrumbs'; 
+import LeadForm from '../leads/LeadForm';
 import WhenNearView from '../WhenNearView';
 import { finishingTypeLabelAr, deliveryDateLabelAr } from '@/lib/projectLabels';
 const ProjectGallery = dynamic(() => import('../ProjectGallery')); 
@@ -196,7 +197,7 @@ const ContentSection = ({ title, image, content, children, altBg = false, id, it
 };
 
 // --- 4. MAIN COMPONENT ---
-export default function ProjectClientUI({ data, lang, breadcrumbItems, similarProjects = [], relatedPosts = [] }) {
+export default function ProjectClientUI({ data, lang, breadcrumbItems, similarProjects = [], relatedPosts = [], leadSiteKey = null, slug }) {
   const isArabic = lang === 'ar';
   const authorName = isArabic ? data.author?.name : (data.author?.nameEn || data.author?.name);
   // المميزات والعيوب: الإنجليزي في صفحات en لو موجود، وإلا العربي زي ما كان
@@ -450,6 +451,10 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
                     </div>
                 </div>
             </ContentSection>
+
+            {leadSiteKey && (
+              <LeadForm siteKey={leadSiteKey} lang={lang} projectSlug={slug} projectName={officialName} whatsappLink={stickyWhatsappLink} />
+            )}
 
             {videoId && (
                 <section className="py-20 bg-slate-950 rounded-[3rem] text-center my-10 overflow-hidden relative">
@@ -728,14 +733,21 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             <Phone size={20} className="text-[#C02026] mb-1 group-hover:animate-bounce" /> 
             <span className="text-[9px] font-black uppercase tracking-tighter leading-none">{isArabic ? 'اتصل' : 'Call'}</span>
           </a>
+          {leadSiteKey && (
+            <button type="button" onClick={() => document.getElementById('lead-form')?.scrollIntoView({ block: 'start' })}
+              className="flex-1 bg-[#C02026] text-white rounded-[1.5rem] px-3 text-xs font-black leading-tight shadow-2xl active:scale-95 transition-all">
+              {isArabic ? 'اطلب الأسعار وخطة السداد' : 'Get prices & payment plan'}
+            </button>
+          )}
           <a href={stickyWhatsappLink} target="_blank" rel="noopener noreferrer" 
              data-ga-location="project_sticky_bar"
-             className="flex-1 bg-[#25D366] text-white rounded-[1.5rem] flex items-center justify-center gap-3 font-black shadow-2xl active:scale-95 transition-all text-sm border-b-4 border-black/10">
-            <MessageCircle size={24} /> <span className="uppercase tracking-widest">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
+             aria-label={isArabic ? 'واتساب' : 'WhatsApp'}
+             className={`${leadSiteKey ? 'w-20' : 'flex-1'} bg-[#25D366] text-white rounded-[1.5rem] flex items-center justify-center gap-3 font-black shadow-2xl active:scale-95 transition-all text-sm border-b-4 border-black/10`}>
+            <MessageCircle size={24} /> {!leadSiteKey && <span className="uppercase tracking-widest">{isArabic ? 'واتساب' : 'WhatsApp'}</span>}
           </a>
-          <button aria-label={isArabic ? "مشاركة المشروع" : "Share project"} onClick={handleShare} className="w-16 bg-white text-slate-950 rounded-[1.5rem] flex items-center justify-center border border-slate-100 shadow-2xl active:scale-90 transition-all">
+          {!leadSiteKey && <button aria-label={isArabic ? "مشاركة المشروع" : "Share project"} onClick={handleShare} className="w-16 bg-white text-slate-950 rounded-[1.5rem] flex items-center justify-center border border-slate-100 shadow-2xl active:scale-90 transition-all">
             {copied ? <Check size={24} className="text-green-600"/> : <Share2 size={24} />}
-          </button>
+          </button>}
       </nav>
 
       <style dangerouslySetInnerHTML={{ __html: `

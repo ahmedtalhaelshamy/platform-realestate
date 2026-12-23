@@ -10,6 +10,7 @@ import location from './location'
 import district from './district'
 import developer from './developer'
 import author from './author'
+import lead from './lead'
 
 // ✅ استيراد ملف الشروط والخريطة
 import termsPage from './termsPage' 
@@ -38,6 +39,7 @@ const types = [
   district,
   developer,
   author,
+  lead,
   seo, 
 ]
 
