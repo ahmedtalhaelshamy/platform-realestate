@@ -2,7 +2,7 @@
 // ثم الحفظ كمستند خاص في Sanity. اسم المشروع ورابط الصفحة من السيرفر مش من الزائر.
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { LEAD_ID_PREFIX, LEAD_MIN_FILL_MS, LEAD_TYPE, SITE_URL } from '@/constants/leads'
+import { LEAD_ID_PREFIX, LEAD_MIN_FILL_MS, LEAD_TYPE, SITE_URL, leadTimeLabel } from '@/constants/leads'
 import { cleanLead, validateLead } from '@/lib/leads/lead'
 import { normalizePhone } from '@/lib/leads/phone'
 import { clientIp, getLeadFormSiteKey, getWriteClient, isWithinLimit, newLeadCode, notifyTeam, verifyTurnstile } from '@/lib/leads/server'
@@ -45,6 +45,7 @@ export async function POST(request) {
   }
 
   const code = newLeadCode()
+  const timeLabel = leadTimeLabel(lead.preferredTime, lead.kind)
   try {
     await getWriteClient().create({
       _id: `${LEAD_ID_PREFIX}${randomUUID()}`,
@@ -58,6 +59,7 @@ export async function POST(request) {
       phone,
       message: lead.message,
       preferredTime: lead.preferredTime,
+      preferredTimeLabel: timeLabel,
       ...(project && {
         // weak: المشروع يفضل ينفع يتمسح، والاسم محفوظ زي ما كان يوم الطلب
         project: { _type: 'reference', _ref: project._id, _weak: true },
@@ -77,7 +79,7 @@ export async function POST(request) {
   const about = project ? `بخصوص ${project.titleAr}` : 'من صفحة تواصل معنا'
   await notifyTeam({
     subject: `طلب جديد ${code} ${about}`,
-    text: `وصل طلب برقم ${code} ${about}.\nراجعه من Studio ← طلبات العملاء: ${SITE_URL}/studio/`,
+    text: `وصل طلب برقم ${code} ${about}.\n${timeLabel ? `الوقت المفضل للتواصل: ${timeLabel}\n` : ''}راجعه من Studio ← طلبات العملاء: ${SITE_URL}/studio/`,
   })
 
   return NextResponse.json({ code }, { headers: NO_STORE })

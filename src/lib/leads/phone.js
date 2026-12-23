@@ -13,6 +13,8 @@ export function normalizePhone(value) {
     // Spaces, dashes, dots, brackets and the invisible direction marks a paste can carry
     .replace(/[\s().\-​-‏‪-‮⁦-⁩]/g, '')
   if (digits.startsWith('00')) digits = `+${digits.slice(2)}`
+  // الفورم بيعرض +20 جنب الحقل، فممكن الزائر يكتب رقمه من غير الصفر
+  if (EGYPT_MOBILE.test(digits)) digits = `+20${digits}`
   if (/^0\d+$/.test(digits)) digits = `+20${digits.slice(1)}`
   if (/^20\d{10}$/.test(digits)) digits = `+${digits}`
 
