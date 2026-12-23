@@ -250,7 +250,7 @@ export default function ContactClientUI({ settings, isAr, leadSiteKey = null }) 
                 </div>
 
                 <div className="space-y-6">
-                   <label className="text-[11px] font-black text-brand-dark uppercase tracking-widest ps-2">{isAr ? 'متى نواصل معك؟' : 'Preferred Callback Time'}</label>
+                   <label className="text-[11px] font-black text-brand-dark uppercase tracking-widest ps-2">{isAr ? 'متى نتواصل معك؟' : 'Preferred Callback Time'}</label>
                    <div className="grid grid-cols-3 gap-4" role="radiogroup">
                      {[
                        { id: 'morning', icon: <Sun size={20}/>, ar: 'صباحاً', en: 'Morning' },
@@ -296,7 +296,7 @@ export default function ContactClientUI({ settings, isAr, leadSiteKey = null }) 
                       <p key={field} role="alert" className="text-sm font-bold text-brand-red">{leadErrors[key] || leadErrors.generic}</p>
                     ))}
                     <p className="text-xs font-medium text-slate-500">
-                      {isAr ? 'بنستخدم بياناتك علشان نتواصل معاك بخصوص طلبك. ' : 'We use your details only to contact you about your request. '}
+                      {isAr ? 'نستخدم بياناتك للتواصل معك بخصوص طلبك. ' : 'We use your details only to contact you about your request. '}
                       <Link href={isAr ? '/ar/privacy/' : '/en/privacy/'} className="font-bold underline">{isAr ? 'سياسة الخصوصية' : 'Privacy policy'}</Link>
                     </p>
                   </div>
@@ -325,7 +325,7 @@ export default function ContactClientUI({ settings, isAr, leadSiteKey = null }) 
                     <div className="mt-6 text-center space-y-4">
                       <p className="text-sm font-bold text-slate-500">{isAr ? 'رقم الطلب' : 'Request number'}: <span dir="ltr">{lead.code}</span></p>
                       <a href={savedWhatsappUrl} target="_blank" rel="noopener noreferrer" data-ga-location="lead_success" className="inline-flex items-center gap-3 rounded-2xl bg-[#25D366] px-8 py-4 font-black text-white">
-                        <MessageCircle size={20} /> {isAr ? 'أو كمّل على واتساب' : 'Or continue on WhatsApp'}
+                        <MessageCircle size={20} /> {isAr ? 'أو تابع عبر واتساب' : 'Or continue on WhatsApp'}
                       </a>
                     </div>
                   )}

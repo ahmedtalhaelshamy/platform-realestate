@@ -36,10 +36,10 @@ export default function LeadForm({ siteKey, lang, projectSlug, projectName, what
       {status === 'done' ? (
         <div role="status" className="py-6 text-center space-y-4">
           <CheckCircle size={48} className="mx-auto text-green-600" />
-          <p className="text-xl font-black text-slate-900">{isAr ? 'وصلنا طلبك، وفريق المبيعات هيتواصل معاك' : 'We received your request. Our sales team will contact you'}</p>
+          <p className="text-xl font-black text-slate-900">{isAr ? 'تم استلام طلبك، وسيتواصل معك فريق المبيعات قريباً' : 'We received your request. Our sales team will contact you'}</p>
           <p className="text-sm font-bold text-slate-500">{isAr ? 'رقم الطلب' : 'Request number'}: <span dir="ltr">{code}</span></p>
           <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-ga-location="lead_success" className="inline-flex items-center gap-3 rounded-2xl bg-[#25D366] px-8 py-4 font-black text-white">
-            <MessageCircle size={20} /> {isAr ? 'أو كمّل على واتساب' : 'Or continue on WhatsApp'}
+            <MessageCircle size={20} /> {isAr ? 'أو تابع عبر واتساب' : 'Or continue on WhatsApp'}
           </a>
         </div>
       ) : (
@@ -53,7 +53,7 @@ export default function LeadForm({ siteKey, lang, projectSlug, projectName, what
               {error('name')}
             </div>
             <div>
-              <label htmlFor="lead-phone" className="mb-2 block text-sm font-black text-slate-700">{isAr ? 'رقم الموبايل' : 'Mobile number'} *</label>
+              <label htmlFor="lead-phone" className="mb-2 block text-sm font-black text-slate-700">{isAr ? 'رقم الهاتف' : 'Mobile number'} *</label>
               <input id="lead-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={30} dir="ltr" value={values.phone} onChange={change} className={`${FIELD} ${isAr ? 'text-right' : 'text-left'}`} />
               {error('phone')}
             </div>
@@ -70,7 +70,7 @@ export default function LeadForm({ siteKey, lang, projectSlug, projectName, what
               {isAr ? 'إرسال الطلب' : 'Send request'}
             </button>
             <p className="text-xs font-medium text-slate-500">
-              {isAr ? 'بنستخدم بياناتك علشان نتواصل معاك بخصوص طلبك. ' : 'We use your details only to contact you about your request. '}
+              {isAr ? 'نستخدم بياناتك للتواصل معك بخصوص طلبك. ' : 'We use your details only to contact you about your request. '}
               <Link href={`/${lang}/privacy/`} className="font-bold underline">{isAr ? 'سياسة الخصوصية' : 'Privacy policy'}</Link>
             </p>
           </form>

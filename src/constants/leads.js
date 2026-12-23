@@ -11,7 +11,7 @@ export const LEAD_STATUSES = [
   { value: 'new', title: 'جديد' },
   { value: 'contacted', title: 'تم التواصل' },
   { value: 'interested', title: 'مهتم' },
-  { value: 'notInterested', title: 'مش مهتم' },
+  { value: 'notInterested', title: 'غير مهتم' },
 ]
 
 /** الفورم لازم يفضل مفتوح المدة دي على الأقل: البوت بيبعت فوراً */
