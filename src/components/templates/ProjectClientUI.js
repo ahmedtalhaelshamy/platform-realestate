@@ -262,6 +262,8 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
   const h1Title = getSafeText(data.computedH1) || officialName; 
   const whatsappPhone = CONTACT_INFO.whatsapp.replace(/\D/g, '');
   const whatsappLink = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(isArabic ? `استفسار عن: ${officialName}` : `Inquiry about: ${officialName}`)}`;
+  // رسالة الشريط السفلي (موبايل): سؤال عن السعر وخطة السداد باسم المشروع. زرار السايد بار على الديسكتوب زي ما هو
+  const stickyWhatsappLink = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(isArabic ? `مرحباً، أريد معرفة السعر وخطة السداد لمشروع ${officialName}` : `Hello, I would like to know the price and payment plan for ${officialName}`)}`;
   const videoId = getYoutubeId(data.videoUrl);
   const aiSummary = isArabic ? data.aiSummaryAr : data.aiSummaryEn;
 
@@ -726,7 +728,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             <Phone size={20} className="text-[#C02026] mb-1 group-hover:animate-bounce" /> 
             <span className="text-[9px] font-black uppercase tracking-tighter leading-none">{isArabic ? 'اتصل' : 'Call'}</span>
           </a>
-          <a href={whatsappLink} target="_blank" rel="noopener noreferrer" 
+          <a href={stickyWhatsappLink} target="_blank" rel="noopener noreferrer" 
              data-ga-location="project_sticky_bar"
              className="flex-1 bg-[#25D366] text-white rounded-[1.5rem] flex items-center justify-center gap-3 font-black shadow-2xl active:scale-95 transition-all text-sm border-b-4 border-black/10">
             <MessageCircle size={24} /> <span className="uppercase tracking-widest">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
