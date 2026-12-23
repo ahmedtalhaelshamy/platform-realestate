@@ -87,7 +87,7 @@ export default function LeadForm({ siteKey, lang, projectSlug, projectName, proj
               </div>
             </div>
             <div role="group" aria-labelledby="lead-time-label">
-              <p id="lead-time-label" className={LABEL}>{isAr ? 'الوقت المفضل للتواصل (اختياري)' : 'Preferred contact time (optional)'}</p>
+              <p id="lead-time-label" className={LABEL}>{isAr ? 'الوقت المفضل للتواصل بتوقيت القاهرة (اختياري)' : 'Preferred contact time, Cairo time (optional)'}</p>
               <div className="grid grid-cols-3 gap-2 md:gap-3">
                 {times.map(([time, [name, hours]]) => (
                   <button key={time} type="button" aria-pressed={values.preferredTime === time} onClick={() => pickTime(time)}

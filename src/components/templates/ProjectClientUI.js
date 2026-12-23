@@ -209,6 +209,16 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
   const [copied, setCopied] = useState(false); 
 
 
+  // الشريط السفلي يختفي طول ما الفورم ظاهر على الشاشة علشان ما يغطيش الحقول
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const form = document.getElementById('lead-form');
+    if (!form) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting));
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [slug, leadSiteKey]);
+
   useEffect(() => { 
     setInquiries(15 + Math.floor(Math.random() * 10));
 
@@ -726,7 +736,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
         </section>
       )}
 
-      <nav className="lg:hidden fixed bottom-6 left-4 right-4 z-[110] flex gap-3 h-16 animate-in slide-in-from-bottom-12 duration-1000">
+      <nav className={`lg:hidden fixed bottom-6 left-4 right-4 z-[110] flex gap-3 h-16 animate-in slide-in-from-bottom-12 duration-1000 ${formInView ? 'invisible opacity-0 pointer-events-none' : ''}`}>
           <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`} 
              data-ga-location="project_sticky_bar"
              className="w-20 bg-slate-950 text-white rounded-[1.5rem] flex flex-col items-center justify-center border border-white/5 shadow-2xl active:scale-90 transition-all group">
