@@ -1,4 +1,4 @@
-import { Shield, Lock, Eye, Mail, Phone, ArrowLeftRight } from 'lucide-react';
+import { Shield, Lock, Eye, Mail, Phone, ArrowLeftRight, FileText, Cookie } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs'; 
 import { CONTACT_INFO } from '@/components/constants/contact';
 import { client } from '@/sanity/client'; 
@@ -109,6 +109,16 @@ export default async function PrivacyPage({ params }) {
       icon: ArrowLeftRight,
       title: isAr ? '3. سياسة عدم الإفصاح' : '3. Non-Disclosure',
       text: isAr ? 'نضمن بشكل قاطع عدم مشاركة أو بيع بياناتكم لأي أطراف ثالثة خارج منظومة شركائنا المعتمدين والمطورين العقاريين اللازمين لتنفيذ طلباتكم الاستشارية فقط.' : 'We strictly guarantee that your data will never be sold or shared with third parties outside our certified partner network and essential developers.'
+    },
+    {
+      icon: FileText,
+      title: isAr ? '4. بيانات نماذج التواصل' : '4. Enquiry Forms',
+      text: isAr ? 'عند إرسال نموذج الاهتمام أو نموذج التواصل على موقعنا، نحفظ اسمك ورقم هاتفك ورسالتك والوقت المفضل للتواصل، واسم المشروع والصفحة التي أرسلت منها ومصدر زيارتك، ونستخدم هذه البيانات ليتواصل معك فريق المبيعات بخصوص طلبك. لا نبيع بياناتك، ويمكنك طلب حذفها في أي وقت من خلال التواصل معنا. ونستخدم خدمة Cloudflare Turnstile لحماية النماذج من الرسائل المزعجة.' : 'When you send the interest form or the contact form on our website, we store your name, mobile number, message and preferred contact time, together with the project name, the page you sent it from and how you reached our website, and we use them so that our sales team can contact you about your request. We do not sell your data, and you can ask us to delete it at any time by contacting us. We use Cloudflare Turnstile to protect our forms from spam.'
+    },
+    {
+      icon: Cookie,
+      title: isAr ? '5. قياس الزيارات وملفات تعريف الارتباط' : '5. Analytics & Cookies',
+      text: isAr ? 'نستخدم أداة Google Analytics لقياس عدد الزيارات وتحسين الموقع، وقد تستخدم ملفات تعريف الارتباط (الكوكيز) لهذا الغرض. ولتشغيل الموقع نستعين بمزوّدي خدمات تقنية (الاستضافة والحماية وقياس الزيارات) قد يعالجون بعض البيانات لهذه الأغراض.' : 'We use Google Analytics to measure visits and improve the website; it may use cookies for this purpose. To run the website we rely on technology providers (hosting, security and analytics) that may process some data for these purposes.'
     }
   ];
 
