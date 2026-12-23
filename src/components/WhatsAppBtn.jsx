@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { CONTACT_INFO } from '@/components/constants/contact';
 
@@ -11,6 +12,8 @@ import { CONTACT_INFO } from '@/components/constants/contact';
 export default function WhatsAppBtn({ lang, phoneNumber }) {
   const isAr = lang === 'ar';
   const [mounted, setMounted] = useState(false);
+  // صفحة المشروع على الموبايل فيها شريط سفلي بزرار واتساب باسم المشروع، فالزرار العائم العام بيتخفي هناك (lg = نفس حد ظهور الشريط)
+  const isProjectPage = /^\/(ar|en)\/projects\/[^/]+\/?$/.test(usePathname() || '');
 
   useEffect(() => {
     setMounted(true);
@@ -39,7 +42,7 @@ export default function WhatsAppBtn({ lang, phoneNumber }) {
       className={`
         fixed bottom-8 end-6 md:bottom-10 md:end-10 z-[9999] w-14 h-14 md:w-16 md:h-16 
         bg-[#25D366] text-white rounded-full 
-        flex items-center justify-center 
+        ${isProjectPage ? 'hidden lg:flex' : 'flex'} items-center justify-center 
         shadow-[0_15px_30px_-5px_rgba(37,211,102,0.4)] 
         hover:bg-[#20bd5a] hover:scale-110 hover:-translate-y-2 
         transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]
