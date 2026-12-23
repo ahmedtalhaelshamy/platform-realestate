@@ -453,7 +453,7 @@ export default function ProjectClientUI({ data, lang, breadcrumbItems, similarPr
             </ContentSection>
 
             {leadSiteKey && (
-              <LeadForm siteKey={leadSiteKey} lang={lang} projectSlug={slug} projectName={officialName} whatsappLink={stickyWhatsappLink} />
+              <LeadForm siteKey={leadSiteKey} lang={lang} projectSlug={slug} projectName={officialName} projectImage={hasImage(data.mainImage) ? urlFor(data.mainImage).url() : null} whatsappLink={stickyWhatsappLink} />
             )}
 
             {videoId && (

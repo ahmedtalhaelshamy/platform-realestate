@@ -16,7 +16,8 @@ const lead = {
     readOnly('name', 'الاسم'),
     readOnly('phone', 'رقم الهاتف'),
     readOnly('message', 'رسالة العميل', 'text'),
-    readOnly('preferredTime', 'الوقت المفضل'),
+    readOnly('preferredTimeLabel', 'الوقت المفضل للتواصل'),
+    readOnly('preferredTime', 'كود الوقت المفضل', 'string', { hidden: true }),
     readOnly('code', 'رقم الطلب'),
     readOnly('submittedAt', 'وقت الإرسال', 'datetime'),
     readOnly('kind', 'نوع النموذج'),
@@ -42,10 +43,10 @@ const lead = {
   ],
   orderings: [{ title: 'الأحدث', name: 'newest', by: [{ field: 'submittedAt', direction: 'desc' }] }],
   preview: {
-    select: { name: 'name', phone: 'phone', status: 'status', project: 'projectNameAr', at: 'submittedAt' },
-    prepare: ({ name, phone, status, project, at }) => ({
+    select: { name: 'name', phone: 'phone', status: 'status', project: 'projectNameAr', at: 'submittedAt', time: 'preferredTimeLabel' },
+    prepare: ({ name, phone, status, project, at, time }) => ({
       title: `${name ?? ''} · ${phone ?? ''}`,
-      subtitle: [LEAD_STATUSES.find((s) => s.value === status)?.title, project ?? 'تواصل معنا', at?.slice(0, 10)].filter(Boolean).join(' · '),
+      subtitle: [LEAD_STATUSES.find((s) => s.value === status)?.title, project ?? 'تواصل معنا', time, at?.slice(0, 10)].filter(Boolean).join(' · '),
     }),
   },
 }
