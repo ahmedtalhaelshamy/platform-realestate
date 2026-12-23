@@ -6,6 +6,7 @@ import WhatsAppBtn from '@/components/WhatsAppBtn';
 import CompareFloatingBar from '@/components/CompareFloatingBar';
 import ConversionTracker from '@/components/ConversionTracker';
 import RouteProgress from '@/components/RouteProgress';
+import LeadSourceCapture from '@/components/leads/LeadSourceCapture';
 import { client } from '@/sanity/client';
 import { CONTACT_INFO } from '@/components/constants/contact';
 import Script from 'next/script';
@@ -192,6 +193,7 @@ export default async function WebsiteLayout({ children, params }) {
         </a>
         <RouteProgress />
         <ConversionTracker />
+        <LeadSourceCapture />
         <Navbar lang={lang} contactInfo={settings?.contactInfo} locations={navLocations} />
         <main id="main-content" className="flex-grow relative w-full outline-none" role="main">
           {children}

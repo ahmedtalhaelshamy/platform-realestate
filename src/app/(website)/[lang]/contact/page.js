@@ -4,6 +4,7 @@ import { hasImage } from '@/sanity/hasImage';
 import ContactClientUI from '@/components/templates/ContactClientUI';
 import { CONTACT_INFO } from '@/components/constants/contact';
 import Breadcrumbs from '@/components/Breadcrumbs'; 
+import { getLeadFormSiteKey } from '@/lib/leads/server';
 
 // ✅ PERFORMANCE: ISR كل ساعة لضمان سرعة الاستجابة
 export const revalidate = 3600; 
@@ -159,7 +160,7 @@ export default async function ContactPage({ params }) {
          </nav>
       </div>
 
-      <ContactClientUI 
+      <ContactClientUI leadSiteKey={getLeadFormSiteKey()} 
         settings={finalSettings} 
         lang={lang} 
         isAr={isAr} 

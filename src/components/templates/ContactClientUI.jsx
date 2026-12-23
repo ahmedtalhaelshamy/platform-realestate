@@ -1,6 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import TurnstileWidget from '@/components/leads/TurnstileWidget';
+import { useLeadSubmit } from '@/components/leads/useLeadSubmit';
+import { LEAD_ERRORS } from '@/lib/leads/messages';
 import Image from 'next/image';
 import { 
   ArrowRight, ArrowUpRight, MapPin, Phone, 
@@ -35,7 +39,12 @@ const getSafeText = (val) => {
   return "";
 };
 
-export default function ContactClientUI({ settings, isAr }) {
+export default function ContactClientUI({ settings, isAr, leadSiteKey = null }) {
+  // لو المتغيرات مش متظبطة، الفورم يفضل زي ما كان: واتساب على طول
+  const lead = useLeadSubmit();
+  const [website, setWebsite] = useState('');
+  const [savedWhatsappUrl, setSavedWhatsappUrl] = useState('');
+  const leadErrors = LEAD_ERRORS[isAr ? 'ar' : 'en'];
   const [formStatus, setFormStatus] = useState('idle');
   const [preferredTime, setPreferredTime] = useState('any'); 
   const [formData, setFormData] = useState({
@@ -60,28 +69,40 @@ export default function ContactClientUI({ settings, isAr }) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setFormStatus('submitting');
-
-    // valid submit (required fields passed): fire immediately, not after the timer/window.open.
-    // no personal data (name/phone/message) is ever sent to GA
-    const ctx = getPageContext();
-    trackEvent('generate_lead', { lead_method: 'contact_form', form_location: 'contact_page', page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
-
+  const buildWhatsappUrl = () => {
     const timeLabels = {
       morning: isAr ? 'صباحاً' : 'Morning',
       evening: isAr ? 'مساءً' : 'Evening',
       any: isAr ? 'أي وقت' : 'Any time'
     };
+    const lines = isAr
+      ? ['*طلب حجز موعد جديد*', '-----------------------', `👤 *الاسم:* ${formData.name}`, `📱 *الهاتف:* ${formData.phone}`, `⏰ *الوقت المفضل:* ${timeLabels[preferredTime]}`, `📝 *الرسالة:* ${formData.message || 'لا يوجد'}`, '-----------------------']
+      : ['*New Booking Request*', '-----------------------', `👤 *Name:* ${formData.name}`, `📱 *Phone:* ${formData.phone}`, `⏰ *Preferred Time:* ${timeLabels[preferredTime]}`, `📝 *Message:* ${formData.message || 'N/A'}`, '-----------------------'];
+    return `https://wa.me/${data.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
 
-    const text = isAr 
-      ? `*طلب حجز موعد جديد*%0A-----------------------%0A👤 *الاسم:* ${formData.name}%0a📱 *الهاتف:* ${formData.phone}%0a⏰ *الوقت المفضل:* ${timeLabels[preferredTime]}%0a📝 *الرسالة:* ${formData.message || 'لا يوجد'}%0a-----------------------`
-      : `*New Booking Request*%0A-----------------------%0a👤 *Name:* ${formData.name}%0a📱 *Phone:* ${formData.phone}%0a⏰ *Preferred Time:* ${timeLabels[preferredTime]}%0a📝 *Message:* ${formData.message || 'N/A'}%0a-----------------------`;
+  const trackLead = () => {
+    // no personal data (name/phone/message) is ever sent to GA
+    const ctx = getPageContext();
+    trackEvent('generate_lead', { lead_method: 'contact_form', form_location: 'contact_page', page_type: ctx.page_type, page_path: ctx.page_path, language: ctx.language });
+  };
 
-    const whatsappNumber = data.whatsapp.replace(/\D/g, ''); 
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${text}`;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
+    if (leadSiteKey) {
+      // الحفظ على السيرفر الأول، وبعده generate_lead. واتساب زرار اختياري بعد النجاح
+      const url = buildWhatsappUrl();
+      const saved = await lead.submit({ kind: 'contact', lang: isAr ? 'ar' : 'en', preferredTime, ...formData }, website);
+      if (!saved) return;
+      setSavedWhatsappUrl(url);
+      trackLead();
+      return;
+    }
+
+    setFormStatus('submitting');
+    trackLead();
+    const whatsappUrl = buildWhatsappUrl();
     setTimeout(() => {
       window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       setFormStatus('success');
@@ -91,6 +112,8 @@ export default function ContactClientUI({ settings, isAr }) {
       }, 4000);
     }, 1200);
   };
+
+  const buttonState = !leadSiteKey ? formStatus : lead.status === 'sending' ? 'submitting' : lead.status === 'done' ? 'success' : 'idle';
 
   return (
     <main className={`relative w-full overflow-hidden bg-white selection:bg-brand-red selection:text-white ${isAr ? 'font-almarai' : 'font-jakarta'}`} dir={isAr ? 'rtl' : 'ltr'}>
@@ -191,7 +214,7 @@ export default function ContactClientUI({ settings, isAr }) {
                   </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-12 text-start relative z-10">
+              <form onSubmit={handleSubmit} onFocus={leadSiteKey ? lead.activate : undefined} className="space-y-12 text-start relative z-10">
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                   <div className="space-y-4">
@@ -265,25 +288,47 @@ export default function ContactClientUI({ settings, isAr }) {
                     />
                 </div>
 
+                {leadSiteKey && (
+                  <div className="space-y-4">
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" />
+                    {lead.active && lead.status !== 'done' && <TurnstileWidget siteKey={leadSiteKey} lang={isAr ? 'ar' : 'en'} onToken={lead.setToken} resetKey={lead.resetKey} />}
+                    {Object.entries(lead.errors).map(([field, key]) => (
+                      <p key={field} role="alert" className="text-sm font-bold text-brand-red">{leadErrors[key] || leadErrors.generic}</p>
+                    ))}
+                    <p className="text-xs font-medium text-slate-500">
+                      {isAr ? 'بنستخدم بياناتك علشان نتواصل معاك بخصوص طلبك. ' : 'We use your details only to contact you about your request. '}
+                      <Link href={isAr ? '/ar/privacy/' : '/en/privacy/'} className="font-bold underline">{isAr ? 'سياسة الخصوصية' : 'Privacy policy'}</Link>
+                    </p>
+                  </div>
+                )}
+
                 <div aria-live="polite">
                   <button 
                     type="submit" 
-                    disabled={formStatus !== 'idle'}
+                    disabled={buttonState !== 'idle'}
                     className={`w-full py-8 rounded-[2.5rem] font-black text-sm md:text-base uppercase tracking-widest transition-all duration-500 flex items-center justify-center gap-4 shadow-2xl active:scale-95 hover:-translate-y-1 outline-none ${
-                      formStatus === 'success' ? 'bg-green-600 text-white' : 'bg-brand-dark text-white hover:bg-brand-red'
+                      buttonState === 'success' ? 'bg-green-600 text-white' : 'bg-brand-dark text-white hover:bg-brand-red'
                     }`}
                   >
-                    {formStatus === 'submitting' ? (
+                    {buttonState === 'submitting' ? (
                       <> <Loader2 className="animate-spin" size={24} /> {isAr ? 'جاري تأمين اتصالك...' : 'Securing Connection...'} </>
-                    ) : formStatus === 'success' ? (
+                    ) : buttonState === 'success' ? (
                       <> <CheckCircle size={24} /> {isAr ? 'تم إرسال طلبك بنجاح' : 'Request Sent Successfully'} </>
                     ) : (
                       <> 
-                        {isAr ? 'تأكيد الحجز عبر واتساب' : 'Confirm via WhatsApp'} 
+                        {leadSiteKey ? (isAr ? 'إرسال الطلب' : 'Send request') : (isAr ? 'تأكيد الحجز عبر واتساب' : 'Confirm via WhatsApp')} 
                         <ArrowRight size={24} className={`transition-transform duration-500 ${isAr ? 'rotate-180' : ''}`}/> 
                       </>
                     )}
                   </button>
+                  {leadSiteKey && lead.status === 'done' && (
+                    <div className="mt-6 text-center space-y-4">
+                      <p className="text-sm font-bold text-slate-500">{isAr ? 'رقم الطلب' : 'Request number'}: <span dir="ltr">{lead.code}</span></p>
+                      <a href={savedWhatsappUrl} target="_blank" rel="noopener noreferrer" data-ga-location="lead_success" className="inline-flex items-center gap-3 rounded-2xl bg-[#25D366] px-8 py-4 font-black text-white">
+                        <MessageCircle size={20} /> {isAr ? 'أو كمّل على واتساب' : 'Or continue on WhatsApp'}
+                      </a>
+                    </div>
+                  )}
                 </div>
 
               </form>

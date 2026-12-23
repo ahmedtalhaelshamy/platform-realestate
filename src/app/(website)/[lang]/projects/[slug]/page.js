@@ -8,6 +8,7 @@ import { getRelatedPicks } from '@/sanity/relatedPicks';
 import { cache } from 'react';
 import ProjectClientUI from '@/components/templates/ProjectClientUI';
 import { CONTACT_INFO } from '@/components/constants/contact';
+import { getLeadFormSiteKey } from '@/lib/leads/server';
 
 // ✅ الأداء: ISR لضمان سرعة الاستجابة (يفضل وضع رقم كـ 3600 لتحديث البيانات كل ساعة)
 export const revalidate = 3600; 
@@ -262,6 +263,8 @@ export default async function ProjectDetailPage({ params }) {
       
       <main className="min-h-screen bg-white" dir={isAr ? 'rtl' : 'ltr'}>
         <ProjectClientUI 
+            leadSiteKey={getLeadFormSiteKey()}
+            slug={slug}
             data={sanitizedData} 
             lang={lang} 
             isAr={isAr} 
